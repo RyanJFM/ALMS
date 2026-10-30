@@ -1,6 +1,6 @@
 # django rest framework package
 from rest_framework import serializers
-from .models import Course, Assignment, User
+from .models import Course, Assignment, User, Enrollment
 from django.utils import timezone
 
 # like a translator for DB and the frontend JSON
@@ -55,3 +55,49 @@ class AssignmentSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Due date cannot be in the past")
         # indication that the current date can be used
         return value
+
+# serializer for enrollments 
+class EnrollmentSerializer(serializers.ModelSerializer):
+    # which fields to accept
+    class Meta:
+        # which model
+        model = Enrollment
+        # the fields
+        fields = ['id', 'student', 'course', 'created_at']
+        # fields we cannot edit
+        read_only_fields = ['id', 'created_at']
+
+    def validate(self, attrs):
+        # get the request
+        request = self.context.get("request")
+        # get the user who is going to be assigned
+        student = attrs.get("student")
+        # take care of PATCH updates + POSTS under courses
+        course = attrs.get("course", getattr(self.instance, "course", None))
+
+        # only students can be enrolled
+        if student and student.role != "student":
+            raise serializers.ValidationError({
+                "student": "Only users with the student role can be enrolled."
+            })
+
+        # student can only enroll themselves
+        # check if the user is a student
+        if request and request.user.role == "student":
+            # check if the student really is who he claims to be
+            if attrs.get("student") != request.user:
+                raise serializers.ValidationError({
+                    "student" : "You can only enroll yourself"
+                })
+
+        # Lecturers can only manage enrollments in their own courses
+        # check if the user is a lecturer
+        if request and request.user.role == "lecturer":
+            # check if the current user is also the lecture belonging to that couse
+            if course and course.lectuerer != request.user:
+                # if not what is bro doing?
+                raise serializers.ValidationError({
+                    "course": "You can only manage enrollments in your own courses"
+                })
+
+        return attrs

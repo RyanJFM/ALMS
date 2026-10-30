@@ -1,10 +1,10 @@
 from rest_framework import viewsets
 
 from rest_framework.permissions import IsAuthenticated
-from .permissions import IsLecturerOrAdmin
+from .permissions import IsLecturerOrAdmin, CanManageEnrollments
 
-from .models import Course
-from .serializers import CourseSerializer
+from .models import Course, Enrollment
+from .serializers import CourseSerializer, EnrollmentSerializer
 
 class CourseViewSet(viewsets.ModelViewSet):
     serializer_class = CourseSerializer
@@ -14,15 +14,22 @@ class CourseViewSet(viewsets.ModelViewSet):
 
         user = self.request.user
 
+        # Admins can see all courses
         if user.role == "admin":
             return Course.objects.all()
 
+        # lecturers can only see the courses they are assigned to
         elif user.role == "lecturer":
-            return Course.objects.filter(lecturer=user)
+            return Course.objects.filter(
+                course__lecturer=user
+            )
+        # students can only see their own enrollments
+        elif user.role == "student":
+            return Enrollment.objects.filter(
+                student=user
+            )
 
-        return Course.objects.filter(
-            enrollments__student=user
-        ).distinct()
+        return Enrollment.objects.none()
 
     def perform_create(self, serializer):
         user = self.request.user
