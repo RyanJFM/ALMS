@@ -26,6 +26,10 @@ class CanManageEnrollments(BasePermission):
     # is the user allowed to acess this paticular enrollment
     def has_object_permission(self, request, view, obj):
 
+        # if request is a SAFE method allow it fam
+        if request.method in SAFE_METHODS:
+            return True
+
         # Admins can manage every enrollment
         if request.user.role == "admin":
             return True
