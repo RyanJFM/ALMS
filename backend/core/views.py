@@ -107,3 +107,17 @@ class AssignmentViewSet(viewsets.ModelViewSet):
                 )
 
         serializer.save()
+
+    # an lectuerer must not be able to update the courses owner to another lecturer
+    def perform_update(self, serializer):
+        # get the current user
+        user = self.request.user
+
+        if user.role == "lecturer":
+            # use the submitted course or keep the current course if unchanged
+            course = serializer.validated_data.get("course", serializer.instance.course)
+
+            if course.lecturer != user:
+                raise PermissionDenied("You can only assign work to your own courses.")
+            
+        serializer.save()

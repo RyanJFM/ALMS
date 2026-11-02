@@ -789,3 +789,61 @@ class AssignmentSecurityTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_assignment_rejects_nonexistent_course(self):
+        self.client.force_authenticate(user=self.lecturer)
+
+        response = self.client.post(
+            "/api/assignments/",
+            {
+                "title": "Invalid Assignment",
+                "course": 99999,
+            },
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+    def test_assignment_rejects_past_due_date(self):
+        self.client.force_authenticate(user=self.lecturer)
+
+        response = self.client.post(
+            "/api/assignments/",
+            {
+                "title": "Past Due Assignment",
+                "course": self.course.id,
+                "due_date": "2020-01-01T12:00:00Z",
+            },
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+    def test_assignment_rejects_missing_title(self):
+        self.client.force_authenticate(user=self.lecturer)
+
+        response = self.client.post(
+            "/api/assignments/",
+            {
+                "course": self.course.id,
+            },
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+    def test_assignment_rejects_missing_course(self):
+        self.client.force_authenticate(user=self.lecturer)
+
+        response = self.client.post(
+            "/api/assignments/",
+            {
+                "title": "Assignment Without Course",
+            },
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
