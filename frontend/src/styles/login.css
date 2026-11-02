@@ -1,0 +1,18 @@
+.error-message {
+  color: #c0392b;
+  font-size: 14px;
+  margin: -8px 0;
+}
+
+.success-message {
+  color: #267442;
+  font-size: 14px;
+  text-align: center;
+  margin-top: 20px;
+}
+
+.login-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
