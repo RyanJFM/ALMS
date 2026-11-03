@@ -145,4 +145,5 @@ AUTH_USER_MODEL = 'core.User'
 # the allowed frontend
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
+    "http://localhost:5174",
 ]

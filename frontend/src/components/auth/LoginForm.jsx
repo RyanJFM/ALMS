@@ -1,43 +1,33 @@
 import { useState } from 'react'
-import { loginUser } from '../../api/auth'
-import { getCurrentUser } from '../../api/user'
+import { useAuth } from '../../context/AuthContext'
+import { useNavigate } from 'react-router-dom'
 
 function LoginForm() {
-  // Store the values entered by the user
+  // Get authentication functions and information from AuthContext.
+  const { login, currentUser, loading } = useAuth()
+
+  // Store values entered by the user.
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-
-  // Track login status and errors
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [tokens, setTokens] = useState(null)
-  const [currentUser, setCurrentUser] = useState(null)
+  const navigate = useNavigate()
 
-  // Handle form submission
   async function handleSubmit(event) {
-    // Prevent the browser's default form submission
     event.preventDefault()
 
     setError('')
-    setLoading(true)
-    // attempt to login
-    try {
-      const data = await loginUser(username, password)
 
-      // Use the access token to identify the logged-in user.
-      const user = await getCurrentUser(data.access)
+  try {
+      const user = await login(username, password)
 
-      setTokens(data)
-      setCurrentUser(user)
       setPassword('')
-    } catch (err) {
-      // Display authentication errors
+
+      if (user.role === 'student') {
+          navigate('/student')
+      }
+  } catch (err) {
       setError(err.message)
-      // stop loading regardless of the outcome
-    } finally {
-      // Stop the loading state regardless of the result
-      setLoading(false)
-    }
+}
   }
 
   return (
@@ -84,17 +74,11 @@ function LoginForm() {
       </button>
 
       {currentUser && (
-          <div className="success-message">
-              <p>Login successful!</p>
-              <p>Username: {currentUser.username}</p>
-              <p>Role: {currentUser.role}</p>
-          </div>
-      )}
-
-      {tokens && (
-        <p className="success-message">
-          Login successful! JWT authentication completed.
-        </p>
+        <div className="success-message">
+          <p>Login successful!</p>
+          <p>Username: {currentUser.username}</p>
+          <p>Role: {currentUser.role}</p>
+        </div>
       )}
     </form>
   )

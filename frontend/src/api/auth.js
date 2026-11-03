@@ -28,3 +28,23 @@ export async function loginUser(username, password) {
     // if django authenticates the user this returns the acess and refresh tokens
     return data
 }
+
+export async function refreshAccessToken(refreshToken) {
+    const response = await fetch(`${API_BASE_URL}/token/refresh/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            refresh: refreshToken,
+        }),
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+        throw new Error('Session expired. Please log in again.')
+    }
+
+    return data
+}
