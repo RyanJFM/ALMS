@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { loginUser } from '../../api/auth'
+import { getCurrentUser } from '../../api/user'
 
 function LoginForm() {
   // Store the values entered by the user
@@ -10,6 +11,7 @@ function LoginForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [tokens, setTokens] = useState(null)
+  const [currentUser, setCurrentUser] = useState(null)
 
   // Handle form submission
   async function handleSubmit(event) {
@@ -20,17 +22,14 @@ function LoginForm() {
     setLoading(true)
     // attempt to login
     try {
-      // Call our API function to authenticate the user
       const data = await loginUser(username, password)
 
-      // Store the returned JWT tokens in React state
+      // Use the access token to identify the logged-in user.
+      const user = await getCurrentUser(data.access)
+
       setTokens(data)
-
-      // Clear the password after successful login
+      setCurrentUser(user)
       setPassword('')
-
-      console.log('Login successful!')
-      // handle errors
     } catch (err) {
       // Display authentication errors
       setError(err.message)
@@ -83,6 +82,14 @@ function LoginForm() {
         {loading ? 'Signing in...' : 'Sign in'}
         {!loading && <span aria-hidden="true">→</span>}
       </button>
+
+      {currentUser && (
+          <div className="success-message">
+              <p>Login successful!</p>
+              <p>Username: {currentUser.username}</p>
+              <p>Role: {currentUser.role}</p>
+          </div>
+      )}
 
       {tokens && (
         <p className="success-message">
