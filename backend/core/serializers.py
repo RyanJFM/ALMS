@@ -188,4 +188,9 @@ class EnrollmentSerializer(serializers.ModelSerializer):
                 })
 
         return attrs
-        
+
+# create a way to make the front end recive the information it needs without sensetive data
+class CurrentUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'role']

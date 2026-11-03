@@ -1,5 +1,6 @@
 from rest_framework.routers import DefaultRouter
-from .views import CourseViewSet, EnrollmentViewSet, AssignmentViewSet
+from django.urls import path
+from .views import CourseViewSet, EnrollmentViewSet, AssignmentViewSet, CurrentUserView
 
 router = DefaultRouter()
 
@@ -10,4 +11,8 @@ router.register('enrollments', EnrollmentViewSet, basename='enrollment')
 # direct assignments
 router.register('assignments', AssignmentViewSet, basename='assignment')
 
-urlpatterns = router.urls
+urlpatterns = [
+    path('me/', CurrentUserView.as_view(), name='current-user'),
+]
+
+urlpatterns += router.urls

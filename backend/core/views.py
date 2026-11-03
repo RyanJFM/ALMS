@@ -7,6 +7,10 @@ from .permissions import IsLecturerOrAdmin, CanManageEnrollments
 from .models import Course, Assignment, Enrollment
 from .serializers import CourseSerializer, AssignmentSerializer, EnrollmentSerializer
 
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from .serializers import CurrentUserSerializer
+
 class CourseViewSet(viewsets.ModelViewSet):
     serializer_class = CourseSerializer
     permission_classes = [IsAuthenticated, IsLecturerOrAdmin]
@@ -121,3 +125,10 @@ class AssignmentViewSet(viewsets.ModelViewSet):
                 raise PermissionDenied("You can only assign work to your own courses.")
             
         serializer.save()
+
+class CurrentUserView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = CurrentUserSerializer(request.user)
+        return Response(serializer.data)

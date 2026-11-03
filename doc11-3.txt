@@ -1,0 +1,255 @@
+Documentation
+
+connecting the frontend with the backend
+
+communicates with djanngo to 
+auth.js : log in : uses POST method
+user.js : retrieve info about the logged in user : Uses GET method
+
+in the auth.js we use it to send 'credentials' to django if they are correct it returns the tokens
+basicaly auth's main job is to retrive the users credentials 
+
+    this is the loginUser function
+
+    const response = await fetch(`${API_BASE_URL}/token/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        // we convert Javascript object into a Json formatted string
+        // so we can send it in HTTP request body
+        body: JSON.stringify({
+            username,
+            password,
+        }),
+    })
+
+
+validate it using simple JWT 
+
+ // waits to see if the user is authenticated via JWT
+    // by using  .json() we parsen the json formatted string into a Javascript object
+    const data = await response.json()
+    // if the user was unable to be authenticated
+    // we check if the HTTP response status is between 200 - 299
+    if (!response.ok) {
+        throw new Error('Invalid username or password.')
+    }
+
+retrun the acess and the refresh tokens
+
+    // if django authenticates the user this returns the acess and refresh tokens
+    return data
+    
+Now les look at user.js
+
+After we get the tokens needed we send the tokens so the user does not need to keep logging in again and again to re recive fresh tokens 
+
+what the 'GetCurrent User' function does
+
+fetch('http://localhost:8001/api/me/', {
+    method: 'GET',
+    headers: {
+        'Authorization': `Bearer ${accessToken}`,
+    },
+})
+
+
+so.. how do we coordinate? by using LoginForm.jsx to coordinate
+
+ex:- 
+    async function handleSubmit(event) {
+    event.preventDefault()
+
+    // Step 1: Log in
+    const data = await loginUser(username, password)
+
+    // Step 2: Get the user's information using the access token
+    const user = await getCurrentUser(data.access)
+
+    // Step 3: Save the information in React state
+    setTokens(data)
+    setCurrentUser(user)
+}
+
+React router implementation
+
+just to give proper navigation to the frontend
+ex:-
+    /login routes to login page
+    /student routes to student dashboard
+
+but how does each page know the user is logged in? : we create a central place for authentication information called 'AuthContext'
+
+              AuthContext
+                   |
+          Stores current user
+          and authentication
+                   |
+          +--------+--------+
+          |        |        |
+          v        v        v
+        Login   Student  Lecturer
+                Dashboard Dashboard
+AuthContext just makes authentication info available throughout React
+
+in App.jsx
+
+BrowserRouter : Enables routing and watches browser URL changes.
+Routes : Contains the available routes.
+Route : Connects a URL to a React component.
+Navigate : Redirects the user to another URL
+
+ex:-
+<Route path="/login" element={<LoginPage />} />
+means when path is /login visit the LoginPage
+
+<Route path="/" element={<Navigate to="/login" replace />} />
+this redirects someone to the login page if they try to visit the homepage
+
+# AuthContext.jsx
+
+have these capabilities
+
+Store user info -remeber who is logged in
+Login function -coordinate authentication and retrive user data
+Logout function -clear authentication state
+
+so we will be giving the responsiblity the App.jsx did keeping the credentials to AuthContext
+
+AuthProvider in AuthContext is like a container around our application anything inside te container have acess to authentication information
+
+AuthProvider
+    |
+    +-- App
+         |
+         +-- LoginPage
+         |    |
+         |    +-- LoginForm
+         |
+         +-- StudentDashboard
+
+is more like a React hook 
+
+export function useAuth() {
+    return useContext(AuthContext)
+}
+
+so we can do this
+const { currentUser, login, logout } = useAuth()
+
+to acess user information
+
+# Connect AuthProvider to our application
+
+createRoot(document.getElementById('root')).render(
+    <StrictMode>
+        <AuthProvider>
+            <App />
+        </AuthProvider>
+    </StrictMode>,
+)
+
+we wrap the App inside of AuthProvider
+
+p.s. in LoginForm we added 
+const [currentUser, setCurrentUser] = useState(null)
+so we get our info from the auth AuthProvider from the AuthContext
+
+login: the function that handles authentication.
+currentUser: information about the logged-in user.
+loading: whether authentication is currently happening.
+
+ProtectedRoute.jsx
+
+currently someone can manually do this
+http://localhost:5174/student and acess a page
+
+                 User visits /student
+                         |
+                         v
+                 Is user authenticated?
+                    /          \
+                  No            Yes
+                  |              |
+                  v              v
+              /login       Check user role
+                                |
+                                v
+                       Is role student?
+                          /       \
+                        No         Yes
+                        |           |
+                        v           v
+                  Access denied  Dashboard
+
+
+what the final 
+return <Outlet /> : does is The user passed the security checks.
+Render the actual page they requested here.
+
+basically a security layer for pages
+
+App.jsx changes : now i've implemented ProtectedRoute, if the tests fail the student will be
+directed to the login page
+
+in the login form we use 'navigate' to reach a page using react router
+look .. we get user info from 
+
+const { login, currentUser, loading } = useAuth()
+
+then we check it against 
+    if (user.role === 'student') {
+            navigate('/student')
+        }
+
+to see if the user is a student.. if he is vola.. student dashboard
+
+              USER
+                |
+                v
+          LoginPage.jsx
+                |
+                v
+          LoginForm.jsx
+                |
+                v
+          AuthContext.jsx
+                |
+          ----------------
+          |              |
+          v              v
+       auth.js         user.js
+          |              |
+          v              v
+      /api/token/     /api/me/
+          |              |
+          v              v
+         DJANGO BACKEND
+                |
+                v
+       AuthContext stores
+       currentUser + token
+                |
+                v
+       LoginForm checks role
+                |
+                v
+       navigate('/student')
+                |
+                v
+        ProtectedRoute
+                |
+         Checks identity
+         and user role
+                |
+                v
+       StudentDashboard.jsx
+
+Issue when we reload the page the users state info is gone! so what we do??
+intoduce a function in auth.js
+
+refreshAccessToken(refreshToken)
+
+Django checks whether that refresh token is valid and, if it is, returns a new access token.
+
