@@ -7,6 +7,7 @@ import {
 
 import LoginPage from './pages/LoginPage'
 import StudentDashboard from './pages/StudentDashboard'
+import CourseAssignments from './pages/CourseAssignments'
 import ProtectedRoute from './components/routing/ProtectedRoute'
 
 function App() {
@@ -20,6 +21,10 @@ function App() {
                 {/* Protected student routes */}
                 <Route element={<ProtectedRoute allowedRoles={['student']} />}>
                     <Route path="/student" element={<StudentDashboard />} />
+                    <Route
+                        path="/student/courses/:courseId"
+                        element={<CourseAssignments />}
+                    />
                 </Route>
 
                 {/* Default route */}

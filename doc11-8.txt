@@ -1,0 +1,199 @@
+still LoginForm.jsx
+
+UseState? how the fuck do we catch when a student types
+
+<input
+    id="username"
+    name="username"
+    type="text"
+    placeholder="Enter your username"
+    autoComplete="username"
+    value={username}
+    onChange={(event) => setUsername(event.target.value)}
+    required
+/>
+
+focus on these
+
+value={username}
+onChange={(event) => setUsername(event.target.value)}
+
+the input displays whatever is in the 'username'
+the user types somthin browser triggers the onChange event
+'event.target.value' retrives the current input value
+'setUsername' updates the 'curret' react state at 
+
+const [username, setUsername] = useState('')
+
+Student types: r
+       |
+       ▼
+onChange event fires
+       |
+       ▼
+event.target.value = "r"
+       |
+       ▼
+setUsername("r")
+       |
+       ▼
+React state updates
+       |
+       ▼
+Input displays "r"
+
+event.preventDefault()
+
+normally when submitting a HTML file forum causes the default submission 
+behaviour which involes page navigation / reload
+
+since we want react tself to handle submission we prevent that
+
+by running ; setError('') we clear previous error before another attempt
+
+in : const user = await login(username, password)
+the login func is in AuthContext.jsx
+Calls loginUser().
+Sends credentials to Django's /api/token/.
+Receives JWT tokens.
+Calls /api/me/ to identify the user.
+Updates currentUser and accessToken.
+Returns the user information.
+
+after that the student is navigated to the student dashboard usinh
+if (user.role === 'student') {
+    navigate('/student')
+}
+
+if django rejects the credentials the login operation throws an error
+the catch block cathes it and saves it in React state
+the React displays the error to the user
+
+return (
+    <form className="login-form" onSubmit={handleSubmit}>
+
+This returns JSX, which describes what React should display.
+
+The important part is:
+onSubmit={handleSubmit}
+
+This connects the HTML form submission event to our JavaScript function.
+
+So when the student clicks the Sign in button, the browser submits the form and React calls handleSubmit.
+
+in the sign in button
+
+<button
+    type="submit"
+    className="login-button"
+    disabled={loading}
+>
+the 'disabled=' keeps the button unavalible when the authentication is processing
+
+1. LoginForm
+
+Student enters username and password
+↓ handleSubmit()
+2. AuthContext.login()
+
+loginUser(username, password)
+↓ HTTP POST
+3. Django — /api/token/
+
+Validates credentials and returns JWT tokens
+↓ access token
+4. Django — /api/me/
+
+Returns the authenticated user's details
+↓ user information
+5. AuthContext updates state
+
+currentUser + accessToken; loading becomes false
+↓ login() returns user
+6. LoginForm navigates
+
+navigate('/student')
+↓ React Router
+7. ProtectedRoute
+
+Checks authentication and student role
+↓ access granted
+8. StudentDashboard
+
+Student sees their enrolled courses
+
+also username is the varible that stores stuff 'setUsername' is the one that updates it
+
+StudentDashboard.jsx
+
+The important thing is that React doesn't directly access the Django database.
+
+It requests data through the API
+
+| Import | Responsibility |
+| `useState` | Stores dashboard data and UI states |
+| `useEffect` | Runs the API request when appropriate |
+| `Link` | Navigates to another React route |
+| `useAuth` | Gives access to the logged-in user's information and authentication functions |
+| `getEnrollments` | Communicates with Django's enrollments API |
+
+for
+const [enrollments, setEnrollments] = useState([])
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState('')
+
+Enrollments
+const [enrollments, setEnrollments] = useState([])
+
+This stores the course enrollment data returned by Django.
+
+Initially, it's an empty array:
+[]
+
+After the API request, imagine Django returns:
+[
+    {
+        "id": 1,
+        "student": 8,
+        "course": {
+            "id": 3,
+            "title": "Data Structures",
+            "code": "CO2030",
+            "lecturer_name": "lecturer1"
+        }
+    },
+    {
+        "id": 2,
+        "student": 8,
+        "course": {
+            "id": 4,
+            "title": "Database Systems",
+            "code": "CO2040",
+            "lecturer_name": "lecturer2"
+        }
+    }
+]
+
+We store this response using:
+setEnrollments(enrollmentData)
+
+Now enrollments contains two enrollment objects.
+
+NOW LES LOOK at
+useEffect(() => {
+    async function loadDashboard() {
+        try {
+            // Fetch enrolled courses from Django
+            const enrollmentData = await getEnrollments(accessToken)
+
+            setEnrollments(enrollmentData)
+
+        } catch (err) {
+            setError(err.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    loadDashboard()
+}, [accessToken])

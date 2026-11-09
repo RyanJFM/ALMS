@@ -1,0 +1,288 @@
+Routing in App.jsx
+
+'layour route' / 'parent route' 
+
+function App() {
+    return (
+        <BrowserRouter>
+            <Routes>
+
+                {/* Public route */}
+                <Route path="/login" element={<LoginPage />} />
+
+                {/* Protected student routes */}
+                <Route element={<ProtectedRoute allowedRoles={['student']} />}>
+                    <Route path="/student" element={<StudentDashboard />} />
+                    <Route
+                        path="/student/courses/:courseId"
+                        element={<CourseAssignments />}
+                    />
+                </Route>
+
+                {/* Default route */}
+                <Route path="/" element={<Navigate to="/login" replace />} />
+
+            </Routes>
+        </BrowserRouter>
+    )
+}
+
+the parent route doesn't have a path its more like a wrapper around the child routes
+from another perfpective the login route is wrapped around its child routes
+
+visually 
+
+Student visits a protected URL
+              |
+              ▼
+       ProtectedRoute
+              |
+              ▼
+      Is user authenticated?
+          /         \
+        NO           YES
+        |             |
+        ▼             ▼
+     /login      Check user role
+                       |
+                 Is role student?
+                   /       \
+                 NO         YES
+                 |           |
+                 ▼           ▼
+              /login    Display requested
+                            page
+
+<Route element={<ProtectedRoute allowedRoles={['student']} />}>
+
+what the above line says is Every child route inside this parent must pass
+through ProtectedRoute, and the permitted role is student
+
+the parent route is LoginPage and the child routes are CourseAssignments page and
+StudentDashboard page
+
+the :courseId part automatically assigns the number from the URL
+
+BUT how is that possible mr.Engineer?? well.. in CourseAssignments.jsx we have
+
+const { courseId } = useParams() which reads the url and assign course ID accordingly
+
+
+then someone asks bro.. then what this be?
+
+const { currentUser, loading } = useAuth()
+
+i tell em dude.. currentUser is this
+
+{
+    "id": 5,
+    "username": "teststudent2",
+    "role": "student"
+}
+
+it has user info and the 'loading' part is liek wether the uthentication is 
+still in process
+
+the 'Outlet' is lowkey the thing that display the page when we route like
+/student for StudentDashboard
+/student/courses/15 for CourseAssignments
+
+Understanding the actual security checks---!!!!
+
+if (loading) {
+    return <p>Loading...</p>
+}
+
+Why do we need this?
+
+Remember your AuthProvider?
+
+When the frontend starts, it checks whether a previous login session can be restored using the stored refresh token.
+
+That process takes time because it communicates with Django.
+
+Imagine this sequence:
+User opens ALMS
+       |
+       ▼
+AuthProvider checks session
+       |
+       ▼
+Django validates refresh token
+       |
+       ▼
+User information is retrieved
+
+During this process, currentUser might temporarily be null.
+
+If we immediately check whether currentUser exists, we might incorrectly redirect a previously logged-in student to /login.
+
+So we wait until authentication has finished processing.
+
+This prevents premature redirects.
+
+so like it checks loads first cuz if the current user ain't loaded it value stays null
+so we would be redircted to login page instead of the next page
+
+if (!currentUser) {
+    return <Navigate to="/login" replace />
+}
+
+this checks if the user is authenticated if the dude ain't authenticated
+ currentUser will stay null and straight goes to login page
+
+ if (!allowedRoles.includes(currentUser.role)) {
+    return <Navigate to="/login" replace />
+}
+
+is another RBAC security layer
+
+return <Outlet />
+
+If the user passes all three checks:
+1. Authentication has finished loading.
+2. A user is authenticated.
+3. Their role is allowed.
+We render the child route.
+
+| Scenario | `loading` | `currentUser` | Role | Result |
+|---|---|---|---|---|
+| Student logged in | false | Exists | student | Dashboard |
+| Lecturer logged in | false | Exists | lecturer | Redirect to login |
+| Nobody logged in | false | null | — | Redirect to login |
+| Session restoration in progress | true | Possibly null | — | Loading screen |
+
+Someone could potentially bypass the React interface and send an HTTP request directly to Django using a tool like Postman or curl.
+that is why we have permission checks
+
+              USER
+                |
+                ▼
+          REACT FRONTEND
+                |
+                ▼
+        ProtectedRoute
+                |
+        Authentication?
+        Correct role?
+                |
+                ▼
+           ALMS PAGE
+                |
+                ▼
+            API REQUEST
+                |
+                ▼
+          DJANGO BACKEND
+                |
+        Authentication?
+        Backend permissions?
+                |
+                ▼
+             DATABASE
+
+LES LEARN ABOUT AUTH CONTEXT
+
+what does createContext does? creates a way to share information between React components
+without interfering intermediate components
+
+Remember this from main.jsx?
+<AuthProvider>
+    <App />
+</AuthProvider>
+
+That provider supplies the actual authentication information to everything inside App
+
+also . The <App /> component is passed into AuthProvider as its children
+
+So when we write:
+{children}
+
+We're telling React to render whatever was placed inside AuthProvider.In our case, that's the entire ALMS 
+
+Term	Responsibility
+AuthContext	The shared communication mechanism.
+AuthProvider	The component that manages and supplies authentication data.
+useAuth()	The hook other components use to access that data.
+
+now for these
+
+const [currentUser, setCurrentUser] = useState(null)
+const [accessToken, setAccessToken] = useState(null)
+const [loading, setLoading] = useState(true)
+
+state is information that a component remebers , updading the state
+and changing state causes React to update the components that depend on it.
+
+A. currentUser
+const [currentUser, setCurrentUser] = useState(null)
+
+Stores information about the currently logged-in user.
+
+For example, after a successful login:
+{
+    "id": 5,
+    "username": "teststudent2",
+    "role": "student"
+}
+
+Initially, it's null because we haven't identified a logged-in user yet.
+
+When we retrieve the user from Django, we call:
+setCurrentUser(user)
+
+React updates the state.
+
+B. accessToken
+const [accessToken, setAccessToken] = useState(null)
+
+Stores the JWT access token in React memory.
+
+Remember why we need this?
+
+When ALMS requests protected information from Django, it needs to prove that the request is authenticated.
+
+For example:
+GET /api/enrollments/
+Authorization: Bearer <access_token>
+
+Your frontend retrieves the token from AuthContext and attaches it to API requests.
+
+C. loading
+const [loading, setLoading] = useState(true)
+
+Tracks whether authentication is currently being processed.
+
+This is particularly important when ALMS first opens.
+
+Remember our ProtectedRoute?
+if (loading) {
+    return <p>Loading...</p>
+}
+
+Now you know where that loading value comes from.
+
+AuthContext manages it. ProtectedRoute consumes it.
+
+That's how two separate files work together.
+
+LoginFourm.jsx
+
+| Import | Responsibility |
+|---|---|
+| `useState` | Stores information that can change while the component is running. |
+| `useAuth` | Accesses our shared authentication system. |
+| `useNavigate` | Allows us to navigate to another page programmatically. |
+
+const { login, currentUser, loading } = useAuth() 
+
+login: Function that authenticates a user.
+currentUser: Information about the logged-in user.
+loading: Whether authentication is being processed.
+
+const [username, setUsername] = useState('') ; stores what user tyoes into username field
+const [password, setPassword] = useState('') ; stores the password whie the component is running
+const [error, setError] = useState('')  ; stores error messages when login fails
+
+Why use react rather thn jS? because when state changes, React knows that the component may need to render again.
+
