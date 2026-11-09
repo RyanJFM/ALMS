@@ -24,6 +24,8 @@ function LoginForm() {
 
       if (user.role === 'student') {
           navigate('/student')
+      } else if (user.role === 'lecturer') {
+          navigate('/lecturer')
       }
   } catch (err) {
       setError(err.message)

@@ -1,0 +1,241 @@
+.lecturer-course-page {
+    min-height: 100vh;
+    padding: 48px 7%;
+    background: #FFF6EA;
+    color: #2F2F2F;
+}
+
+.lecturer-back-link {
+    display: inline-block;
+    margin-bottom: 32px;
+    color: #8C4B16;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.lecturer-back-link:hover {
+    text-decoration: underline;
+}
+
+.lecturer-course-page-header {
+    padding-bottom: 32px;
+    border-bottom: 1px solid #E8DCCF;
+}
+
+.lecturer-course-page-header h1 {
+    margin: 12px 0;
+    font-size: 2.2rem;
+}
+
+.lecturer-course-page-header > p:last-child {
+    color: #77716B;
+}
+
+.lecturer-assignments-section {
+    margin-top: 36px;
+}
+
+.lecturer-assignment-list {
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.lecturer-assignment-card {
+    padding: 22px 24px;
+    border: 1px solid #E8DCCF;
+    border-radius: 12px;
+    background: #FFFFFF;
+}
+
+.lecturer-assignment-card h3 {
+    margin: 0 0 10px;
+}
+
+.lecturer-assignment-card p {
+    margin: 0;
+    color: #77716B;
+    font-size: 0.9rem;
+}
+
+.lecturer-course-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .lecturer-course-page {
+        padding: 28px 5%;
+    }
+
+    .lecturer-course-page-header h1 {
+        font-size: 1.7rem;
+    }
+}
+
+/* Create assignment form */
+.create-assignment-form {
+    margin: 28px 0;
+    padding: 28px;
+    border: 1px solid #E8DCCF;
+    border-radius: 14px;
+    background: #FFFFFF;
+}
+
+.create-assignment-form h3 {
+    margin-top: 0;
+    margin-bottom: 24px;
+}
+
+.assignment-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.assignment-form-group label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.assignment-form-group input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #D9C9B9;
+    border-radius: 8px;
+    background: #FFF6EA;
+    color: #2F2F2F;
+    font: inherit;
+}
+
+.assignment-form-group input:focus {
+    outline: 2px solid #FFA14A;
+    border-color: #FFA14A;
+}
+
+.create-assignment-button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #FFA14A;
+    color: #2F2F2F;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.create-assignment-button:hover {
+    background: #F28B2C;
+}
+
+.create-assignment-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.assignment-success {
+    color: #237A43;
+    font-weight: 600;
+}
+
+/* Edit assignment button */
+.edit-assignment-button {
+    padding: 9px 20px;
+    border: 1px solid #FFA14A;
+    border-radius: 8px;
+    background: transparent;
+    color: #2F2F2F;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.edit-assignment-button:hover {
+    background: #FFE2C5;
+}
+
+/* Inline edit form */
+.edit-assignment-form {
+    width: 100%;
+}
+
+.edit-assignment-form h3 {
+    margin-bottom: 18px;
+}
+
+.edit-assignment-form .assignment-form-group {
+    margin-bottom: 15px;
+}
+
+.edit-assignment-form input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Edit form buttons */
+.edit-assignment-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.save-assignment-button,
+.cancel-assignment-button {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.save-assignment-button {
+    border: none;
+    background: #FFA14A;
+    color: #2F2F2F;
+}
+
+.save-assignment-button:hover {
+    background: #f28e32;
+}
+
+.cancel-assignment-button {
+    border: 1px solid #B7B0A8;
+    background: transparent;
+    color: #2F2F2F;
+}
+
+.save-assignment-button:disabled,
+.cancel-assignment-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Assignment card action buttons */
+.assignment-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Delete assignment button */
+.delete-assignment-button {
+    padding: 9px 20px;
+    border: 1px solid #dc5555;
+    border-radius: 8px;
+    background: transparent;
+    color: #c03939;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.delete-assignment-button:hover {
+    background: #ffe5e5;
+}
+
+.delete-assignment-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
