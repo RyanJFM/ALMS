@@ -9,6 +9,8 @@ import LoginPage from './pages/LoginPage'
 import StudentDashboard from './pages/StudentDashboard'
 import CourseAssignments from './pages/CourseAssignments'
 import ProtectedRoute from './components/routing/ProtectedRoute'
+import LecturerDashboard from './pages/LecturerDashboard'
+import LecturerCourseAssignments from './pages/LecturerCourseAssignments'
 
 function App() {
     return (
@@ -24,6 +26,19 @@ function App() {
                     <Route
                         path="/student/courses/:courseId"
                         element={<CourseAssignments />}
+                    />
+                </Route>
+
+                {/* Protected lecturer routes */}
+                <Route element={<ProtectedRoute allowedRoles={['lecturer']} />}>
+                    <Route
+                        path="/lecturer"
+                        element={<LecturerDashboard />}
+                    />
+
+                    <Route
+                        path="/lecturer/courses/:courseId"
+                        element={<LecturerCourseAssignments />}
                     />
                 </Route>
 

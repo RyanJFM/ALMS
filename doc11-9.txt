@@ -248,3 +248,223 @@ Second render:
     useEffect does not run again
 
 so like it it was in the func itself when er rerender the component againwe make api reqs again and again
+
+ex:- for 
+useEffect(() => {
+    getEnrollments(accessToken)
+}, [accessToken])
+
+[accessToken] << this makes it so it only focuses on this
+
+| What changes? | Component re-renders? | API request runs again? |
+| Username changes | Yes | No |
+| Enrollments change | Yes | No |
+| Access token changes | Yes | Yes |
+
+
+CourseAssignments.jsx
+
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { getEnrollments } from '../api/enrollments'
+import { getAssignments } from '../api/assignments'
+import '../styles/course-assignments.css'
+
+| Import | Responsibility |
+| `useEffect` | Runs the data-fetching operation |
+| `useState` | Stores course, assignments, loading and error |
+| `Link` | Navigates back to the dashboard |
+| `useParams` | Reads parameters from the URL |
+| `useAuth` | Retrieves the access token |
+| `getEnrollments` | Requests the student's enrolled courses |
+| `getAssignments` | Requests assignments from Django |
+
+In App.jsx, we defined:
+<Route
+    path="/student/courses/:courseId"
+    element={<CourseAssignments />}
+/>
+
+In CourseAssignments.jsx, we have:
+const { courseId } = useParams()
+
+They work together.
+
+The :courseId is a dynamic URL parameter.
+
+For example:
+URL	courseId
+/student/courses/3	"3"
+/student/courses/7	"7"
+/student/courses/12	"12"
+
+const [course, setCourse] = useState(null)
+const [assignments, setAssignments] = useState([])
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState('')
+
+| State | Stores | Initial value |
+| `course` | Selected course details | `null` |
+| `assignments` | Assignments for that course | `[]` |
+| `loading` | Whether data is being fetched | `true` |
+| `error` | Error message, if any | `''` |
+
+const [enrollmentData, assignmentData] = await Promise.all([
+    getEnrollments(accessToken),
+    getAssignments(accessToken)
+])
+
+This is probably the most important new concept in this component.
+
+We need two separate pieces of information:
+- The student's enrollments, to verify which course they can access and get its details.
+- The assignments, to find the assignments belonging to that course.
+We could request them one after another:
+const enrollmentData = await getEnrollments(accessToken)
+const assignmentData = await getAssignments(accessToken)
+
+That means the second request waits until the first request finishes.
+
+But Promise.all() lets us start both requests together.
+
+Imagine:
+Sequential requests:
+
+getEnrollments()
+      |
+      | Wait until finished
+      v
+getAssignments()
+      |
+      | Wait until finished
+      v
+Continue
+
+With Promise.all():
+                  Promise.all()
+                 /             \
+                /               \
+   getEnrollments()         getAssignments()
+          |                       |
+          v                       v
+    Django response          Django response
+          |                       |
+          +-----------+-----------+
+                      |
+               Both completed
+                      |
+                      v
+                  Continue
+
+Promise.all() doesn't make Django process the requests in one operation. It simply
+allows the frontend to wait for both asynchronous operations together.
+
+
+Finding the selected course with .find()
+Now we have the student's enrollment data.
+
+But remember, the student might be enrolled in several courses.
+
+We only want the course they clicked.
+const selectedEnrollment = enrollmentData.find(
+    enrollment =>
+        String(enrollment.course.id) === String(courseId)
+)
+
+Let's use an example.
+
+Suppose Django returns:
+[
+    {
+        "id": 1,
+        "course": {
+            "id": 3,
+            "title": "Data Structures",
+            "code": "CO2030"
+        }
+    },
+    {
+        "id": 2,
+        "course": {
+            "id": 7,
+            "title": "Database Systems",
+            "code": "CO2040"
+        }
+    }
+]
+
+And the URL is:
+/student/courses/3
+
+courseId is "3".
+
+.find() searches the enrollment array and returns the first object that matches the condition.
+
+In this case:
+enrollment.course.id === 3
+
+It finds Data Structures.
+
+| Method | What it returns | Our use |
+| `.find()` | First matching object | Find the selected course |
+| `.filter()` | Array containing all matching objects | Find all assignments for that course |
+
+LOGIN
+  |
+  v
+AuthContext
+  |
+  v
+ProtectedRoute
+  |
+  v
+StudentDashboard
+  |
+  | Fetch enrollments
+  v
+Course cards
+  |
+  | Click course
+  v
+CourseAssignments
+  |
+  | Fetch course + assignments
+  v
+Assignment cards
+
+in app.jsx we added a Protected "/lecturer" route
+
+                    LOGIN PAGE
+                        |
+                        v
+                  AuthContext.login()
+                        |
+                        v
+                  Django JWT API
+                        |
+                        v
+                  GET /api/me/
+                        |
+                        v
+                  Identify user role
+                     /       \
+                    /         \
+                student     lecturer
+                   |           |
+                   v           v
+              /student     /lecturer
+                   |           |
+                   v           v
+          Student Protected  Lecturer Protected
+               Route              Route
+                   |           |
+                   v           v
+             Student         Lecturer
+             Dashboard       Dashboard
+
+The backend still handles actual security.
+ProtectedRoute only controls frontend navigation; 
+Django must independently enforce permissions on API requests.
+
+we added lecture dashboard noting crazy added courses.js to fetch corses 
