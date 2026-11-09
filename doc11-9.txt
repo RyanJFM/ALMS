@@ -1,0 +1,250 @@
+StudentDashboard.jsx
+
+| Import | Responsibility |
+| `useState` | Stores dashboard data and UI states |
+| `useEffect` | Runs the API request when appropriate |
+| `Link` | Navigates to another React route |
+| `useAuth` | Gives access to the logged-in user's information and authentication functions |
+| `getEnrollments` | Communicates with Django's enrollments API |
+| CSS | Controls the dashboard's appearance |
+
+the api/enrollment.js we create this api to retrive enrollment information
+
+as for the three states 
+
+const [enrollments, setEnrollments] = useState([])
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState('')
+
+A. Enrollments
+const [enrollments, setEnrollments] = useState([])
+
+This stores the course enrollment data returned by Django.
+
+Initially, it's an empty array:
+[]
+
+After the API request, imagine Django returns:
+[
+    {
+        "id": 1,
+        "student": 8,
+        "course": {
+            "id": 3,
+            "title": "Data Structures",
+            "code": "CO2030",
+            "lecturer_name": "lecturer1"
+        }
+    },
+    {
+        "id": 2,
+        "student": 8,
+        "course": {
+            "id": 4,
+            "title": "Database Systems",
+            "code": "CO2040",
+            "lecturer_name": "lecturer2"
+        }
+    }
+]
+
+We store this response using:
+setEnrollments(enrollmentData)
+
+Now enrollments contains two enrollment objects.
+
+B. Loading
+const [loading, setLoading] = useState(true)
+
+This tracks whether we're still waiting for Django.
+
+Initially:
+loading = true
+
+After the API request finishes:
+loading = false
+
+Why do we need this?
+
+Imagine the dashboard immediately tries to display courses before Django has returned anything.
+
+We need a way to distinguish:
+- The request hasn't finished yet.
+- The request finished, but the student has no courses.
+That's exactly what loading helps us do.
+
+C. Error
+const [error, setError] = useState('')
+
+This stores an error message if something goes wrong.
+
+For example:
+- Django server is unavailable.
+- The API request fails.
+- The access token is rejected.
+Instead of crashing the dashboard, we can display an error message.
+
+useEffect(() => {
+    async function loadDashboard() {
+        try {
+            // Fetch enrolled courses from Django
+            const enrollmentData = await getEnrollments(accessToken)
+
+            setEnrollments(enrollmentData)
+
+        } catch (err) {
+            setError(err.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    loadDashboard()
+}, [accessToken])
+
+what is this..?
+react componets render when they are first displayed and can render again when their state or props change
+but we do not want to send API requests everytime the component renders
+
+"We want to fetch enrollments when the component is displayed and when the access token changes.
+That's why we use useEffect."
+
+What does [accessToken] mean?
+This is called the dependency array.
+}, [accessToken])
+
+It tells React:
+Run this effect when the component first mounts, and run it again if accessToken changes.
+
+This is important because the API request needs a valid access token.
+
+in the jsx
+
+<button className="logout-button" onClick={logout}>
+
+onClick directs the logout function in AuthContext
+
+The .map() function: turning JSON into course cards
+This is probably the most important part of the dashboard's display logic.
+{enrollments.map((enrollment) => (
+    <Link
+        to={`/student/courses/${enrollment.course.id}`}
+        className="course-card"
+        key={enrollment.id}
+    >
+        ...
+    </Link>
+))}
+
+Imagine enrollments contains three enrollment objects.
+
+.map() goes through the array one item at a time.
+
+Conceptually:
+enrollments
+    │
+    ├── Enrollment 1 → Course Card 1
+    │
+    ├── Enrollment 2 → Course Card 2
+    │
+    └── Enrollment 3 → Course Card 3
+
+For each enrollment, React creates a course card.
+
+Inside the card:
+{enrollment.course.code}
+
+Displays the course code.
+{enrollment.course.title}
+
+Displays the course title.
+{enrollment.course.lecturer_name}
+
+Displays the lecturer's username.
+
+Notice the structure:
+enrollment
+    │
+    └── course
+          ├── id
+          ├── title
+          ├── code
+          └── lecturer_name
+
+This matches the nested JSON structure returned by our EnrollmentSerializer.
+
+useEffect runs when: the component first appeares (mounts)
+                    , value in it's dependency array changes
+
+the reason we use 'useEffect' instead of direclty requesting for API is cuz
+everytime the state is changed 
+
+for example 
+
+    React renders StudentDashboard
+                ↓
+    API request sent to Django
+                ↓
+    Django returns enrollments
+                ↓
+    setEnrollments() updates state
+                ↓
+    State changes
+                ↓
+    React renders StudentDashboard again
+                ↓
+    API request sent AGAIN
+                ↓
+    Django returns enrollments
+                ↓
+    setEnrollments() updates state AGAIN
+                ↓
+    React renders AGAIN
+                ↓
+                ...
+
+unesscary reloads so to prevent those unesscary API reqs that causes network traffic
+
+so what does useEffect do?
+
+useEffect(() => {
+    async function loadDashboard() {
+        try {
+            const enrollmentData = await getEnrollments(accessToken)
+            setEnrollments(enrollmentData)
+        } catch (err) {
+            setError(err.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    loadDashboard()
+}, [accessToken])
+
+First render:
+    StudentDashboard renders
+            ↓
+    useEffect runs
+            ↓
+    Request sent to Django
+            ↓
+    Django returns enrollments
+            ↓
+    setEnrollments() updates state
+            ↓
+    React renders again
+
+
+Second render:
+    StudentDashboard renders again
+            ↓
+    React checks the dependency array
+            ↓
+    Has accessToken changed?
+            ↓
+    NO
+            ↓
+    useEffect does not run again
+
+so like it it was in the func itself when er rerender the component againwe make api reqs again and again

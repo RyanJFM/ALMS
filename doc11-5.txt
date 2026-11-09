@@ -1,0 +1,54 @@
+We updated the StudentDashboard
+
+StudentDashboard.jsx
+
+Imports
+useState: Stores information that can change.
+useEffect: Runs code when certain conditions occur.
+useAuth: Gives access to the logged-in user's information and authentication functions.
+getEnrollments: Communicates with Django to retrieve enrollments.
+
+State information
+enrollments: []	We haven't received the courses yet.
+loading: true	We're waiting for Django.
+error: ''	No error has occurred.
+
+when the state is changed django re renders the page again
+State is information that React remembers between renders. When state changes, React updates the UI.
+
+Django sends back two enrollments.
+
+We need to update the dashboard to display them.
+
+We do that with:
+setEnrollments(data)
+
+why did we use async function loadEnrollments() ??
+cuz.. communicating with django takes TIME!! 
+
+also .. , [accessToken])
+why add this at the end?? you may ask well.. Run this effect when the component mounts, and whenever accessToken changes.
+that is your answer
+
+{enrollments.map((enrollment) => ( what does .map() do? it takes each item from an array and transform them into somthing else
+
+	What happens
+1	React renders StudentDashboard.
+2	Initial state says loading is true.
+3	useEffect runs.
+4	loadEnrollments() calls the API function.
+5	Django receives the JWT and identifies Ryan.
+6	Django returns Ryan's enrollments.
+7	setEnrollments(data) stores the response.
+8	setLoading(false) finishes loading.
+9	React renders the course cards using .map().
+
+in the new StudentDashboard.jsx
+
+const [enrollmentData, assignmentData] = await Promise.all([
+    getEnrollments(accessToken),
+    getAssignments(accessToken)
+])
+
+sends both API requests concurently upsies? neither requests depend on one another
+

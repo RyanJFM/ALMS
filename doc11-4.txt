@@ -1,0 +1,165 @@
+Prevent loosing your session when you reload
+
+AuthContext.jsx
+
+useEffect() runs when the application starts 
+it request a new acess token 
+retrive the user 
+restore the state
+
+    useEffect(() => {
+        # if the state is checked just return
+        if (hasCheckedSession.current) return
+        # if the state is not checked turn the flag on and start checking
+        hasCheckedSession.current = true
+
+        # the function
+        async function restoreSession() {
+            # get the refresh token from session storage
+            const storedRefreshToken = sessionStorage.getItem('refreshToken')
+            # if there is no token in session storage return
+            if (!storedRefreshToken) {
+                setLoading(false)
+                return
+            }
+
+            try {
+                // Step 1: Get a new access token.
+                const tokens = await refreshAccessToken(storedRefreshToken)
+
+                // Step 2: Save the rotated refresh token, if Django returns one.
+                if (tokens.refresh) {
+                    sessionStorage.setItem('refreshToken', tokens.refresh)
+                }
+
+                // Step 3: Identify the user.
+                const user = await getCurrentUser(tokens.access)
+
+                // Step 4: Restore authentication state.
+                setAccessToken(tokens.access)
+                setCurrentUser(user)
+
+            } catch (error) {
+                // Invalid or expired session: start logged out.
+                sessionStorage.removeItem('refreshToken')
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        restoreSession()
+    }, [])
+
+    our new architecture 
+
+                  LOGIN
+                    |
+                    v
+             Django authenticates
+                    |
+                    v
+             Returns two tokens
+                /       \
+               /         \
+              v           v
+        Access token   Refresh token
+              |           |
+              v           v
+        React state   sessionStorage
+
+the refresh token was stored in sessionStorage
+
+for ..
+const [loading, setLoading] = useState(true)
+
+when loading is true in protect route 
+
+    if (loading) {
+        return <p>Loading...</p>
+    }
+
+it keeps loading until the session is restored
+
+the current entre overview
+
+                 FIRST LOGIN
+                      |
+                      v
+               Username + Password
+                      |
+                      v
+                    Django
+                      |
+                      v
+              Access + Refresh Tokens
+                  /           \
+                 /             \
+                v               v
+          React State       sessionStorage
+                |
+                v
+         Student Dashboard
+                |
+                |
+          BROWSER REFRESH
+                |
+                v
+          React starts again
+                |
+                v
+        AuthContext checks storage
+                |
+                v
+        Sends refresh token to Django
+                |
+                v
+        Django validates refresh token
+                |
+                v
+         Returns new access token
+                |
+                v
+         React requests /api/me/
+                |
+                v
+          Django identifies user
+                |
+                v
+        AuthContext restores state
+                |
+                v
+         ProtectedRoute allows access
+                |
+                v
+          Student Dashboard AGAIN
+
+You make ask bro why don't we just save the currentUser in sessionStorage
+no cuz the user can open browser DevTools and change data in sessionStorage
+
+
+Why did we use a nested serializer for 
+
+class EnrollmentSerializer(serializers.ModelSerializer):
+    course = CourseSerializer(read_only=True)
+
+    class Meta:
+        model = Enrollment
+        fields = ['id', 'student', 'course', 'created_at']
+        read_only_fields = ['id', 'created_at']
+
+well .. Instead of React making another API request to find out what course 2 means,
+Django gives us the course details as part of the enrollment response.
+
+# StudentDashboard.jsx
+
+useEffect(() => {
+    async function loadEnrollments() {
+        const data = await getEnrollments(accessToken)
+        setEnrollments(data)
+    }
+
+    loadEnrollments()
+}, [accessToken])
+
+[accessToken] means : the effect runs when the component mounts and whenever the access token changes.
+

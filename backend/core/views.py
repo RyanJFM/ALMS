@@ -127,8 +127,10 @@ class AssignmentViewSet(viewsets.ModelViewSet):
         serializer.save()
 
 class CurrentUserView(APIView):
+    # checks if the request has a valid authentication token
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        # converts authenticated user into JSON
         serializer = CurrentUserSerializer(request.user)
         return Response(serializer.data)
