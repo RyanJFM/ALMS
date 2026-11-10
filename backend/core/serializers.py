@@ -74,61 +74,23 @@ class AssignmentSerializer(serializers.ModelSerializer):
 # serializer for enrollments
 class EnrollmentSerializer(serializers.ModelSerializer):
 
-    # nested course serializer
-    # instead of returning just the course ID, returns the course details
+    # Return course details instead of only the course ID.
     course = CourseSerializer(read_only=True)
 
-    # which fields to accept
     class Meta:
-        # which model
         model = Enrollment
+        fields = [
+            'id',
+            'student',
+            'course',
+            'status',
+            'reviewed_by',
+            'reviewed_at',
+            'created_at',
+        ]
 
-        # the fields
-        fields = ['id', 'student', 'course', 'created_at']
-
-        # fields we cannot edit
-        read_only_fields = ['id', 'created_at']
-
-    def validate(self, attrs):
-        # get the request
-        request = self.context.get("request")
-
-        # get the user who is going to be assigned
-        # also handles PATCH updates by keeping the existing student
-        student = attrs.get("student", getattr(self.instance, "student", None))
-
-        # take care of PATCH updates + POSTS under courses
-        course = attrs.get("course", getattr(self.instance, "course", None))
-
-        # only students can be enrolled
-        if student and student.role != "student":
-            raise serializers.ValidationError({
-                "student": "Only users with the student role can be enrolled."
-            })
-
-        # student can only enroll themselves
-        # check if the user is a student
-        if request and request.user.role == "student":
-
-            # check if the student really is who he claims to be
-            if student != request.user:
-                raise serializers.ValidationError({
-                    "student": "You can only enroll yourself."
-                })
-
-        # Lecturers can only manage enrollments in their own courses
-        # check if the user is a lecturer
-        if request and request.user.role == "lecturer":
-
-            # check if the current user is also the lecturer belonging to that course
-            if course and course.lecturer != request.user:
-
-                # if not what is bro doing?
-                raise serializers.ValidationError({
-                    "course": "You can only manage enrollments in your own courses."
-                })
-
-        return attrs
+        # Enrollment changes must happen through dedicated API actions.
+        read_only_fields = fields
 
 
 # create a way for the frontend to receive the information it needs without sensitive data

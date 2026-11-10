@@ -15,29 +15,36 @@ class IsLecturerOrAdmin(BasePermission):
 # who can manage course enrollments
 class CanManageEnrollments(BasePermission):
 
-    # checks users acess to the API action
+    # checks users access to the API action
     def has_permission(self, request, view):
-        # if it is a safe method allow it
+
+        # Safe methods are allowed for authenticated users.
         if request.method in SAFE_METHODS:
             return True
-        # if it ain't a safe method allow if the dude is an lecturer or an admin
-        return request.user.role in ["lecturer", "admin"]
 
-    # is the user allowed to acess this paticular enrollment
+        # Students can only submit enrollment requests.
+        if view.action == "request":
+            return request.user.role == "student"
+
+        # Lecturers and admins can review requests or directly assign students.
+        if view.action in ["approve", "reject", "assign"]:
+            return request.user.role in ["lecturer", "admin"]
+
+        return False
+
+    # Is the user allowed to access this particular enrollment?
     def has_object_permission(self, request, view, obj):
 
-        # if request is a SAFE method allow it fam
+        # Safe methods are allowed.
         if request.method in SAFE_METHODS:
             return True
 
-        # Admins can manage every enrollment
+        # Admins can manage every enrollment.
         if request.user.role == "admin":
             return True
 
-        # Lecturers can manage enrollments only for their own courses
+        # Lecturers can manage enrollments only for their own courses.
         if request.user.role == "lecturer":
             return obj.course.lecturer == request.user
-        
-        # if it is neither bro got no permission to manage enrollments
-        return False
 
+        return False
