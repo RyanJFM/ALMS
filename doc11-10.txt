@@ -1,0 +1,79 @@
+- Frontend (React): What students and lecturers interact with.
+- Backend (Django REST Framework): Handles requests, authentication, permissions and business logic.
+- Database (SQLite): Stores users, courses, assignments and other records.
+
+React⇄ HTTP
+JSON ⇄Django⇄ ORM ⇄Database
+
+Example: Lecturer creates an assignment
+
+    Lecturer fills in the React form and clicks Create.
+    React calls createAssignment() in assignments.js.
+    The browser sends a POST request with JSON and a JWT access token.
+    Django authenticates the token and checks permissions.
+    AssignmentViewSet checks that the lecturer owns the course.
+    AssignmentSerializer validates the submitted data.
+    Django ORM saves the assignment in the database.
+    The API returns JSON; React refreshes the assignment list.
+
+App.jsx	Defines application routes
+assignments.js	Communicates with the assignments API
+courses.js	Communicates with the courses API
+
+React pages don't directly communicate with the database.
+
+They call API functions. Those functions communicate with Django
+
+What happens when a lecturer clicks Edit?
+
+    LecturerCourseAssignments.jsx
+            |
+            | handleUpdateAssignment()
+            v
+    assignments.js
+            |
+            | PATCH /api/assignments/5/
+            | Authorization: Bearer <access_token>
+            v
+    Django REST Framework
+            |
+            | JWT authentication
+            | Permission checks
+            v
+    AssignmentViewSet
+            |
+            | perform_update()
+            v
+    AssignmentSerializer
+            |
+            | Validate data
+            v
+    Django ORM
+            |
+            v
+    Database
+            |
+            | Updated assignment
+            v
+    React refreshes assignment list
+
+| Component | Main responsibility |
+| React | Collects input and displays information |
+| API helper | Sends HTTP requests |
+| Authentication | Identifies the user |
+| Permissions | Checks whether the action is allowed |
+| ViewSet | Controls the API operation and business logic |
+| Serializer | Validates and converts data |
+| Model / ORM | Interacts with the database |
+| Database | Stores persistent information |
+
+
+| Situation | Responsible component |
+| Due date is in the past | Serializer |
+| Assignment title is missing | Serializer |
+| Lecturer creates assignment for another lecturer's course | ViewSet |
+| Student tries to create an assignment | Permission class |
+| Lecturer retrieves another lecturer's assignment | Queryset filtering |
+
+
+

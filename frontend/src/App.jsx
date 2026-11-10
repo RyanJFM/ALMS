@@ -11,6 +11,7 @@ import CourseAssignments from './pages/CourseAssignments'
 import ProtectedRoute from './components/routing/ProtectedRoute'
 import LecturerDashboard from './pages/LecturerDashboard'
 import LecturerCourseAssignments from './pages/LecturerCourseAssignments'
+import DashboardLayout from './components/layout/DashboardLayout'
 
 function App() {
     return (
@@ -22,24 +23,29 @@ function App() {
 
                 {/* Protected student routes */}
                 <Route element={<ProtectedRoute allowedRoles={['student']} />}>
-                    <Route path="/student" element={<StudentDashboard />} />
-                    <Route
-                        path="/student/courses/:courseId"
-                        element={<CourseAssignments />}
-                    />
+                    <Route element={<DashboardLayout />}>
+                        <Route path="/student" element={<StudentDashboard />} />
+
+                        <Route
+                            path="/student/courses/:courseId"
+                            element={<CourseAssignments />}
+                        />
+                    </Route>
                 </Route>
 
                 {/* Protected lecturer routes */}
                 <Route element={<ProtectedRoute allowedRoles={['lecturer']} />}>
-                    <Route
-                        path="/lecturer"
-                        element={<LecturerDashboard />}
-                    />
+                    <Route element={<DashboardLayout />}>
+                        <Route
+                            path="/lecturer"
+                            element={<LecturerDashboard />}
+                        />
 
-                    <Route
-                        path="/lecturer/courses/:courseId"
-                        element={<LecturerCourseAssignments />}
-                    />
+                        <Route
+                            path="/lecturer/courses/:courseId"
+                            element={<LecturerCourseAssignments />}
+                        />
+                    </Route>
                 </Route>
 
                 {/* Default route */}

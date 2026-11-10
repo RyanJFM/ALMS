@@ -1,27 +1,68 @@
 :root {
-  font-family: Inter, Arial, sans-serif;
-  color: #2f2f2f;
-  background: #fff6ea;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+    font-family: Inter, Arial, sans-serif;
+    color: #2F2F2F;
+    background: #FFF6EA;
+
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    /* ALMS design tokens */
+    --color-primary: #FFA14A;
+    --color-primary-hover: #F58F32;
+    --color-primary-dark: #C56B1D;
+
+    --color-background: #FFF6EA;
+    --color-secondary: #FFE2C5;
+    --color-surface: #FFFFFF;
+
+    --color-text: #2F2F2F;
+    --color-muted: #81796F;
+    --color-border: #EAE2D8;
+
+    --color-error: #A12622;
+    --color-error-background: #FCE8E6;
+
+    --sidebar-width: 250px;
+
+    --radius-small: 8px;
+    --radius-medium: 12px;
+    --radius-large: 16px;
+
+    --transition-fast: 180ms ease;
+    --transition-normal: 280ms ease;
 }
 
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  min-width: 320px;
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: var(--color-background);
 }
 
 button,
-input {
-  font: inherit;
+input,
+textarea,
+select {
+    font: inherit;
 }
 
 button {
-  cursor: pointer;
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 3px solid rgba(255, 161, 74, 0.45);
+    outline-offset: 3px;
 }

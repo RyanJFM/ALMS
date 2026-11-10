@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getCourses } from '../api/courses'
-import '../styles/lecturer-dashboard.css'
 
 function LecturerDashboard() {
-    const { currentUser, accessToken, logout } = useAuth()
+    const { accessToken, currentUser } = useAuth()
 
     const [courses, setCourses] = useState([])
     const [loading, setLoading] = useState(true)
@@ -29,84 +28,62 @@ function LecturerDashboard() {
     }, [accessToken])
 
     return (
-        <div className="lecturer-dashboard">
+        <section className="dashboard-page">
 
-            {/* Dashboard header */}
-            <header className="lecturer-header">
+            <div className="page-heading">
                 <div>
-                    <p className="dashboard-label">LECTURER PORTAL</p>
-                    <h1>Welcome, {currentUser.username}</h1>
-                    <p>Manage your courses and assignments.</p>
+                    <p className="page-eyebrow">TEACHING</p>
+                    <h1>My Courses</h1>
                 </div>
 
-                <button
-                    className="lecturer-logout-button"
-                    onClick={logout}
-                >
-                    Logout
-                </button>
-            </header>
-
-            {/* Courses section */}
-            <section className="lecturer-courses-section">
-                <div className="lecturer-section-heading">
-                    <div>
-                        <h2>My Courses</h2>
-                        <p>Courses assigned to you.</p>
-                    </div>
-
-                    <span className="lecturer-course-count">
-                        {courses.length} courses
+                {!loading && !error && (
+                    <span className="course-count">
+                        {courses.length}
                     </span>
+                )}
+            </div>
+
+            {loading && (
+                <p className="dashboard-message">
+                    Loading courses...
+                </p>
+            )}
+
+            {error && (
+                <p className="dashboard-error">{error}</p>
+            )}
+
+            {!loading && !error && courses.length === 0 && (
+                <div className="empty-state">
+                    <h3>No courses assigned</h3>
                 </div>
+            )}
 
-                {loading && (
-                    <p className="lecturer-message">
-                        Loading your courses...
-                    </p>
-                )}
+            {!loading && !error && courses.length > 0 && (
+                <div className="course-grid">
 
-                {error && (
-                    <p className="lecturer-error">
-                        {error}
-                    </p>
-                )}
+                    {courses.map((course) => (
+                        <Link
+                            to={`/lecturer/courses/${course.id}`}
+                            className="course-card"
+                            key={course.id}
+                        >
+                            <p className="course-code">
+                                {course.code}
+                            </p>
 
-                {!loading && !error && courses.length === 0 && (
-                    <div className="lecturer-empty-state">
-                        <h3>No courses assigned yet</h3>
-                        <p>
-                            You don't currently have any courses assigned to you.
-                        </p>
-                    </div>
-                )}
+                            <h3>{course.title}</h3>
 
-                {!loading && !error && courses.length > 0 && (
-                    <div className="lecturer-course-grid">
-                        {courses.map((course) => (
-                            <Link
-                                to={`/lecturer/courses/${course.id}`}
-                                className="lecturer-course-link"
-                                key={course.id}
-                            >
-                                <article className="lecturer-course-card">
-                                    <p className="lecturer-course-code">
-                                        {course.code}
-                                    </p>
+                            <p className="course-lecturer">
+                                {currentUser.username}
+                            </p>
+                        </Link>
+                    ))}
 
-                                    <h3>{course.title}</h3>
+                </div>
+            )}
 
-                                    <p className="lecturer-course-info">
-                                        View assignments →
-                                    </p>
-                                </article>
-                            </Link>
-                        ))}
-                    </div>
-                )}
-            </section>
-
-        </div>
+        </section>
     )
 }
 

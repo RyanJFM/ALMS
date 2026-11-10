@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getEnrollments } from '../api/enrollments'
-import '../styles/student-dashboard.css'
 
 function StudentDashboard() {
-    const { currentUser, accessToken, logout } = useAuth()
+    const { accessToken } = useAuth()
 
     const [enrollments, setEnrollments] = useState([])
     const [loading, setLoading] = useState(true)
@@ -30,87 +29,63 @@ function StudentDashboard() {
     }, [accessToken])
 
     return (
-        <div className="student-dashboard">
+        <section className="dashboard-page">
 
-            {/* Dashboard header */}
-            <header className="dashboard-header">
+            <div className="page-heading">
                 <div>
-                    <p className="dashboard-label">STUDENT PORTAL</p>
-                    <h1>Welcome back, {currentUser.username}!</h1>
-                    <p className="dashboard-subtitle">
-                        Here's an overview of your learning activities.
-                    </p>
+                    <p className="page-eyebrow">YOUR LEARNING</p>
+                    <h1>My Courses</h1>
                 </div>
 
-                <button className="logout-button" onClick={logout}>
-                    Logout <span aria-hidden="true">→</span>
-                </button>
-            </header>
+                {!loading && !error && (
+                    <span className="course-count">
+                        {enrollments.length}
+                    </span>
+                )}
+            </div>
 
-            {/* Course overview */}
-            <section className="courses-section">
+            {loading && (
+                <p className="dashboard-message">
+                    Loading courses...
+                </p>
+            )}
 
-                <div className="section-heading">
-                    <div>
-                        <p className="dashboard-label">YOUR LEARNING</p>
-                        <h2>My Courses</h2>
-                    </div>
+            {error && (
+                <p className="dashboard-error">{error}</p>
+            )}
 
-                    {!loading && !error && (
-                        <span className="course-count">
-                            {enrollments.length} courses
-                        </span>
-                    )}
+            {!loading && !error && enrollments.length === 0 && (
+                <div className="empty-state">
+                    <h3>No courses yet</h3>
                 </div>
+            )}
 
-                {loading && (
-                    <p className="dashboard-message">
-                        Loading your dashboard...
-                    </p>
-                )}
+            {!loading && !error && enrollments.length > 0 && (
+                <div className="course-grid">
 
-                {error && (
-                    <p className="dashboard-error">{error}</p>
-                )}
+                    {enrollments.map((enrollment) => (
+                        <Link
+                            to={`/student/courses/${enrollment.course.id}`}
+                            className="course-card"
+                            key={enrollment.id}
+                        >
+                            <p className="course-code">
+                                {enrollment.course.code}
+                            </p>
 
-                {!loading && !error && enrollments.length === 0 && (
-                    <div className="empty-state">
-                        <h3>No courses yet</h3>
-                        <p>You haven't enrolled in any courses yet.</p>
-                    </div>
-                )}
+                            <h3>{enrollment.course.title}</h3>
 
-                {!loading && !error && enrollments.length > 0 && (
-                    <div className="course-grid">
+                            <p className="course-lecturer">
+                                {enrollment.course.lecturer_name
+                                    || 'Lecturer unavailable'}
+                            </p>
+                        </Link>
+                    ))}
 
-                        {enrollments.map((enrollment) => (
-                            <Link
-                                to={`/student/courses/${enrollment.course.id}`}
-                                className="course-card"
-                                key={enrollment.id}
-                                style={{ textDecoration: 'none', color: 'inherit' }}
-                            >
-                                <div className="course-card-content">
-                                    <p className="course-code">
-                                        {enrollment.course.code}
-                                    </p>
+                </div>
+            )}
 
-                                    <h3>{enrollment.course.title}</h3>
-
-                                    <p className="course-lecturer">
-                                        Lecturer: {
-                                            enrollment.course.lecturer_name
-                                            || 'Lecturer information unavailable'
-                                        }
-                                    </p>
-                                </div>
-                            </Link>
-                        ))}
-
-                    </div>
-                )}
-            </section>
-        </div>
+        </section>
     )
 }
 
