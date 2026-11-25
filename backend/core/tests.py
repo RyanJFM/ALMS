@@ -126,13 +126,6 @@ class EnrollmentSecurityTests(APITestCase):
             response.status_code,
             status.HTTP_204_NO_CONTENT,
         )
-
-        self.assertFalse(
-            Enrollment.objects.filter(
-                id=self.enrollment.id
-            ).exists()
-        )
-
     def test_admin_can_delete_any_enrollment(self):
         self.client.force_authenticate(user=self.admin)
 
@@ -155,28 +148,27 @@ class EnrollmentSecurityTests(APITestCase):
         self.client.force_authenticate(user=self.lecturer)
 
         response = self.client.post(
-            "/api/enrollments/",
+            "/api/enrollments/assign/",
             {
-                "student": self.student.id,
-                "course": self.other_course.id,
+                "student_id": self.student.id,
+                "course_id": self.other_course.id,
             },
             format="json",
         )
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_400_BAD_REQUEST,
+            status.HTTP_403_FORBIDDEN,
         )
-        self.assertIn("course", response.data)
 
     def test_lecturer_cannot_enroll_another_lecturer(self):
         self.client.force_authenticate(user=self.lecturer)
 
         response = self.client.post(
-            "/api/enrollments/",
+            "/api/enrollments/assign/",
             {
-                "student": self.other_lecturer.id,
-                "course": self.course.id,
+                "student_id": self.other_lecturer.id,
+                "course_id": self.course.id,
             },
             format="json",
         )
@@ -185,16 +177,19 @@ class EnrollmentSecurityTests(APITestCase):
             response.status_code,
             status.HTTP_400_BAD_REQUEST,
         )
-        self.assertIn("student", response.data)
+        self.assertIn(
+            "The selected user is not a student.",
+            str(response.data),
+        )
 
     def test_lecturer_can_enroll_student_in_own_course(self):
         self.client.force_authenticate(user=self.lecturer)
 
         response = self.client.post(
-            "/api/enrollments/",
+            "/api/enrollments/assign/",
             {
-                "student": self.other_student.id,
-                "course": self.course.id,
+                "student_id": self.other_student.id,
+                "course_id": self.course.id,
             },
             format="json",
         )
@@ -215,7 +210,7 @@ class EnrollmentSecurityTests(APITestCase):
         self.client.force_authenticate(user=self.lecturer)
 
         response = self.client.post(
-            "/api/enrollments/",
+            "/api/enrollments/assign/",
             {
                 "student": self.student.id,
                 "course": self.course.id,

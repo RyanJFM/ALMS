@@ -23,11 +23,11 @@ class CanManageEnrollments(BasePermission):
             return True
 
         # Students can only submit enrollment requests.
-        if view.action == "request":
+        if view.action == "join":
             return request.user.role == "student"
 
         # Lecturers and admins can review requests or directly assign students.
-        if view.action in ["approve", "reject", "assign"]:
+        if view.action in ["approve", "reject", "assign", "destroy"]:
             return request.user.role in ["lecturer", "admin"]
 
         return False

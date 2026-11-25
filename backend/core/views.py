@@ -1,15 +1,21 @@
-from rest_framework import viewsets
+from rest_framework import viewsets, status
 
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from .permissions import IsLecturerOrAdmin, CanManageEnrollments
 
-from .models import Course, Assignment, Enrollment
+from .models import Course, Assignment, Enrollment, User
 from .serializers import CourseSerializer, AssignmentSerializer, EnrollmentSerializer
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from .serializers import CurrentUserSerializer
+
+from rest_framework.decorators import action
+
+from django.shortcuts import get_object_or_404
+
+from django.utils import timezone
 
 class CourseViewSet(viewsets.ModelViewSet):
     serializer_class = CourseSerializer
@@ -43,29 +49,161 @@ class CourseViewSet(viewsets.ModelViewSet):
             serializer.save(lecturer=user)
 
 class EnrollmentViewSet(viewsets.ModelViewSet):
-    # setting the serializer class
+
     serializer_class = EnrollmentSerializer
-    # setting the permissons
     permission_classes = [IsAuthenticated, CanManageEnrollments]
 
     def get_queryset(self):
-        # get the request making user
         user = self.request.user
 
-        # Admins can see all enrollments
+        # Admins can see all enrollments.
         if user.role == "admin":
             return Enrollment.objects.all()
 
-        # Lecturers can see enrollments for their own courses
+        # Lecturers can see enrollments for their own courses.
         elif user.role == "lecturer":
             return Enrollment.objects.filter(course__lecturer=user)
 
-        # students can see their own enrollments
+        # Students can see their own enrollments.
         elif user.role == "student":
             return Enrollment.objects.filter(student=user)
 
-        # if none of the above return none
         return Enrollment.objects.none()
+
+    # STUDENT: Request to join a course.
+    @action(detail=False, methods=["post"])
+    def join(self, request):
+
+        course_id = request.data.get("course_id")
+
+        if not course_id:
+            raise ValidationError({
+                "course_id": "This field is required."
+            })
+
+        course = get_object_or_404(Course, id=course_id)
+
+        enrollment, created = Enrollment.objects.get_or_create(
+            student=request.user,
+            course=course,
+        )
+
+        if not created:
+
+            # An approved student is already enrolled.
+            if enrollment.status == Enrollment.Status.APPROVED:
+                raise ValidationError(
+                    "You are already enrolled in this course."
+                )
+
+            # A pending request already exists.
+            if enrollment.status == Enrollment.Status.PENDING:
+                raise ValidationError(
+                    "You already have a pending request."
+                )
+
+            # Allow rejected students to request again.
+            enrollment.status = Enrollment.Status.PENDING
+            enrollment.reviewed_by = None
+            enrollment.reviewed_at = None
+            enrollment.save()
+
+        serializer = self.get_serializer(enrollment)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
+        )
+
+    # LECTURER/ADMIN: Approve a pending request.
+    @action(detail=True, methods=["post"])
+    def approve(self, request, pk=None):
+
+        enrollment = self.get_object()
+
+        if enrollment.status != Enrollment.Status.PENDING:
+            raise ValidationError(
+                "Only pending requests can be approved."
+            )
+
+        enrollment.status = Enrollment.Status.APPROVED
+        enrollment.reviewed_by = request.user
+        enrollment.reviewed_at = timezone.now()
+        enrollment.save()
+
+        return Response(self.get_serializer(enrollment).data)
+
+    # LECTURER/ADMIN: Reject a pending request.
+    @action(detail=True, methods=["post"])
+    def reject(self, request, pk=None):
+
+        enrollment = self.get_object()
+
+        if enrollment.status != Enrollment.Status.PENDING:
+            raise ValidationError(
+                "Only pending requests can be rejected."
+            )
+
+        enrollment.status = Enrollment.Status.REJECTED
+        enrollment.reviewed_by = request.user
+        enrollment.reviewed_at = timezone.now()
+        enrollment.save()
+
+        return Response(self.get_serializer(enrollment).data)
+
+    # LECTURER/ADMIN: Directly enroll a student.
+    @action(detail=False, methods=["post"])
+    def assign(self, request):
+
+        student_id = request.data.get("student_id")
+        course_id = request.data.get("course_id")
+
+        if not student_id or not course_id:
+            raise ValidationError({
+                "detail": "Both student_id and course_id are required."
+            })
+
+        student = get_object_or_404(User, id=student_id)
+        course = get_object_or_404(Course, id=course_id)
+
+        if student.role != "student":
+            raise ValidationError(
+                "The selected user is not a student."
+            )
+
+        # Lecturers can only assign students to their own courses.
+        if request.user.role == "lecturer" and course.lecturer != request.user:
+            raise PermissionDenied(
+                "You can only assign students to your own courses."
+            )
+
+        enrollment, created = Enrollment.objects.get_or_create(
+            student=student,
+            course=course,
+            defaults={
+                "status": Enrollment.Status.APPROVED,
+                "reviewed_by": request.user,
+                "reviewed_at": timezone.now(),
+            },
+        )
+
+        if not created:
+
+            if enrollment.status == Enrollment.Status.APPROVED:
+                raise ValidationError(
+                    "This student is already enrolled."
+                )
+
+            # Direct assignment approves a pending or rejected record.
+            enrollment.status = Enrollment.Status.APPROVED
+            enrollment.reviewed_by = request.user
+            enrollment.reviewed_at = timezone.now()
+            enrollment.save()
+
+        return Response(
+            self.get_serializer(enrollment).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
+        )
 
 class AssignmentViewSet(viewsets.ModelViewSet):
     # use the serializer
