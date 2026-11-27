@@ -36,7 +36,8 @@ class CourseViewSet(viewsets.ModelViewSet):
             
         # students can only see their own enrollments
         return Course.objects.filter(
-            enrollments__student=user
+            enrollments__student=user,
+            enrollments__status=Enrollment.Status.APPROVED
         ).distinct()
 
     def perform_create(self, serializer):
@@ -228,7 +229,8 @@ class AssignmentViewSet(viewsets.ModelViewSet):
         # for students only send from courses they are enrolled in
         elif user.role == "student":
             return Assignment.objects.filter(
-                course__enrollments__student=user
+                course__enrollments__student=user,
+                course__enrollments__status=Enrollment.Status.APPROVED
             ).distinct()
 
         return Assignment.objects.none()

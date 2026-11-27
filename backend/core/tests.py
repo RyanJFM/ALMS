@@ -270,12 +270,14 @@ class CourseSecurityTests(APITestCase):
 
         Enrollment.objects.create(
             student=self.student,
-            course=self.course
+            course=self.course,
+            status=Enrollment.Status.APPROVED
         )
 
         Enrollment.objects.create(
             student=self.other_student,
-            course=self.other_course
+            course=self.other_course,
+            status=Enrollment.Status.APPROVED
         )
 
     def test_student_only_sees_enrolled_courses(self):
@@ -487,12 +489,14 @@ class AssignmentSecurityTests(APITestCase):
 
         Enrollment.objects.create(
             student=self.student,
-            course=self.course
+            course=self.course,
+            status=Enrollment.Status.APPROVED
         )
 
         Enrollment.objects.create(
             student=self.other_student,
-            course=self.other_course
+            course=self.other_course,
+            status=Enrollment.Status.APPROVED
         )
 
         self.assignment = Assignment.objects.create(
@@ -842,3 +846,55 @@ class AssignmentSecurityTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_student_with_pending_enrollment_cannot_see_course(self):
+        Enrollment.objects.filter(
+            student=self.student,
+            course=self.course
+        ).update(status=Enrollment.Status.PENDING)
+
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get("/api/courses/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 0)
+
+    def test_student_with_rejected_enrollment_cannot_see_course(self):
+        Enrollment.objects.filter(
+            student=self.student,
+            course=self.course
+        ).update(status=Enrollment.Status.REJECTED)
+
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get("/api/courses/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 0)
+
+    def test_student_with_pending_enrollment_cannot_see_assignments(self):
+        Enrollment.objects.filter(
+            student=self.student,
+            course=self.course
+        ).update(status=Enrollment.Status.PENDING)
+
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get("/api/assignments/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 0)
+
+    def test_student_with_rejected_enrollment_cannot_see_assignments(self):
+        Enrollment.objects.filter(
+            student=self.student,
+            course=self.course
+        ).update(status=Enrollment.Status.REJECTED)
+
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get("/api/assignments/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 0)

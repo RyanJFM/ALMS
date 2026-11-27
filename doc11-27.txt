@@ -1,0 +1,52 @@
+continuation from 11-25
+
+get_queryset() limits which objects the user can access. : error 404
+has_object_permission() checks whether they can perform the particular action on an accessible object. : error 403
+
+has_permission() — Can this user perform this type of action?
+get_queryset() — Which records can this user access?
+has_object_permission() — Can this user perform this action on this particular record?
+
+
+why is it read only? so students cannot send enrollment state to approve themselves
+ex:-
+PATCH /api/enrollments/5/
+Authorization: Bearer <student_access_token>
+Content-Type: application/json
+
+{
+    "status": "approved"
+}
+
+in our urls.py we route:
+
+router.register('enrollments', EnrollmentViewSet, basename='enrollment')
+
+
+but bro will not be able to do anythin cause
+
+the view.py tells bro go to go away cuz its not in 'SAFE METHODS' to partial updgade
+
+so it returns False, and it never goes to the 'serializer'
+
+but if the checker was not there at the serializer
+
+class EnrollmentSerializer(serializers.ModelSerializer):
+    course = CourseSerializer(read_only=True)
+
+    class Meta:
+        model = Enrollment
+        fields = [
+            'id',
+            'student',
+            'course',
+            'status',
+            'reviewed_by',
+            'reviewed_at',
+            'created_at',
+        ]
+
+        read_only_fields = fields
+
+its set to 'read_only' so UPDATE can't change anything
+
