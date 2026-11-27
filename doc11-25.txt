@@ -1,0 +1,269 @@
+Adding enrollments..
+
+def get_queryset(self):
+    user = self.request.user
+
+    # Admins can see all enrollments.
+    if user.role == "admin":
+        return Enrollment.objects.all()
+
+    # Lecturers can see enrollments for their own courses.
+    elif user.role == "lecturer":
+        return Enrollment.objects.filter(course__lecturer=user)
+
+    # Students can see their own enrollments.
+    elif user.role == "student":
+        return Enrollment.objects.filter(student=user)
+
+    return Enrollment.objects.none()
+
+basically giving the scope of stuff the person can acess.. for an admin he can see all courses
+for an lecturer the relation course__lecturer=user detrmines the courses he teaches
+as for a student they can only see their own enrollments
+
+
+    # STUDENT: Request to join a course.
+    @action(detail=False, methods=["post"])
+    def join(self, request):
+
+        course_id = request.data.get("course_id")
+
+        if not course_id:
+            raise ValidationError({
+                "course_id": "This field is required."
+            })
+
+        course = get_object_or_404(Course, id=course_id)
+
+        enrollment, created = Enrollment.objects.get_or_create(
+            student=request.user,
+            course=course,
+        )
+
+        if not created:
+
+            # An approved student is already enrolled.
+            if enrollment.status == Enrollment.Status.APPROVED:
+                raise ValidationError(
+                    "You are already enrolled in this course."
+                )
+
+            # A pending request already exists.
+            if enrollment.status == Enrollment.Status.PENDING:
+                raise ValidationError(
+                    "You already have a pending request."
+                )
+
+            # Allow rejected students to request again.
+            enrollment.status = Enrollment.Status.PENDING
+            enrollment.reviewed_by = None
+            enrollment.reviewed_at = None
+            enrollment.save()
+
+        serializer = self.get_serializer(enrollment)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
+        )
+
+
+
+In the current system how is a student enrolled
+
+Student requests → Lecturer reviews → Student gets access if approved.
+
+class Status(models.TextChoices):
+    PENDING = 'pending', 'Pending'
+    APPROVED = 'approved', 'Approved'
+    REJECTED = 'rejected', 'Rejected'
+
+these are the states in enrollments 
+
+Enrollment workflow
+
+A. Student requests to join
+
+Endpoint : POST /api/enrollments/join/
+
+example req :
+                {
+                    "course_id": 1
+                }
+
+get_or_create()
+
+1. Looks for an enrollment matching that student and course.
+2. If one doesn't exist, creates it.
+
+Because we changed the model's default status to PENDING, a newly created enrollment automatically becomes pending.
+
+if an enrollment already exists
+
+| Existing status | What happens |
+| Approved | Reject duplicate request |
+| Pending | Reject duplicate request |
+| Rejected | Allow the student to request again |
+
+B. Lecturer approves a request
+
+Endpoint : POST /api/enrollments/1/approve/ 
+
+this segment runs 
+enrollment.status = Enrollment.Status.APPROVED
+enrollment.reviewed_by = request.user
+enrollment.reviewed_at = timezone.now()
+enrollment.save()
+
+What happens?
+1. Find the enrollment.
+2. Change its status to approved.
+3. Record which lecturer approved it.
+4. Record the current time.
+5. Save the changes to the database
+
+we use self.get_object() because 
+
+It retrieves the enrollment using the ViewSet's filtered queryset.
+A lecturer should only be able to approve requests belonging to their own courses.
+
+C. Lecturer rejects a request
+
+Endpoint : POST /api/enrollments/1/reject/
+
+we reject by 
+enrollment.status = Enrollment.Status.REJECTED
+
+D. Lecturer directly assigns a student
+
+Endpoint: POST /api/enrollments/assign/
+
+Example:
+    {
+        "student_id": 3,
+        "course_id": 1
+    }
+
+We first check:
+if student.role != "student":
+    raise ValidationError("The selected user is not a student.")
+
+Then:
+if request.user.role == "lecturer" and course.lecturer != request.user:    
+    raise PermissionDenied("You can only assign students to your own courses.")
+
+Finally, we create an approved enrollment:
+
+defaults={
+    "status": Enrollment.Status.APPROVED,
+    "reviewed_by": request.user,
+    "reviewed_at": timezone.now(),
+}
+
+So now we have two ways to become enrolled:
+- Student requests → lecturer approves.
+- Lecturer directly assigns → automatically approved.
+
+def has_permission(self, request, view):
+
+    if request.method in SAFE_METHODS:
+        return True
+
+    if view.action == "join":
+        return request.user.role == "student"
+
+    if view.action in ["approve", "reject", "assign", "destroy"]:
+        return request.user.role in ["lecturer", "admin"]
+
+    return False
+
+| Action | Student | Lecturer | Admin |
+| View enrollments | Yes | Yes | Yes |
+| Join course | Yes | No | No |
+| Approve request | No | Yes | Yes |
+| Reject request | No | Yes | Yes |
+| Directly assign | No | Yes | Yes |
+| Delete enrollment | No | Yes | Yes |
+
+Second: has_object_permission()
+This method determines whether the user can perform an operation on a particular enrollment.
+
+code:
+def has_object_permission(self, request, view, obj):
+    if request.method in SAFE_METHODS:
+        return True
+    if request.user.role == "admin":
+        return True
+    if request.user.role == "lecturer":
+        return obj.course.lecturer == request.user    
+    
+    return False
+
+Understand get_queryset(): Why we needed it
+Look at your EnrollmentViewSet:
+
+def get_queryset(self):
+    user = self.request.user
+
+    if user.role == "admin":
+        return Enrollment.objects.all()
+
+    elif user.role == "lecturer":
+        return Enrollment.objects.filter(course__lecturer=user)
+
+    elif user.role == "student":
+        return Enrollment.objects.filter(student=user)
+
+    return Enrollment.objects.none()
+
+This is one of the most important security mechanisms in the backend.
+It determines which enrollment records a user can even retrieve.
+
+get_queryset() limits which objects the user can access.
+has_object_permission() checks whether they can perform the particular action on an accessible object
+
+Why did we make EnrollmentSerializer read-only?
+changed the serializer to:
+
+class EnrollmentSerializer(serializers.ModelSerializer):
+
+    course = CourseSerializer(read_only=True)
+
+    class Meta:
+        model = Enrollment
+        fields = [
+            'id',
+            'student',
+            'course',
+            'status',
+            'reviewed_by',
+            'reviewed_at',
+            'created_at',
+        ]
+
+        read_only_fields = fields
+
+serializer has two important jobs:
+1. Convert Django model objects into JSON responses.
+2. Validate incoming JSON and convert it into model data.
+But we don't want users directly changing enrollment records through generic endpoints.
+
+For example, we don't want a student sending:
+
+{
+    "status": "approved"
+}
+
+and approving themselves!
+
+Instead, status changes happen through dedicated actions:
+- join
+- approve
+- reject
+- assign
+The serializer is now primarily responsible for returning enrollment information.
+
+course = CourseSerializer(read_only=True)
+means the API returns course details instead of just the course ID.
+
+
