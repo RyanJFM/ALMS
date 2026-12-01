@@ -1,0 +1,118 @@
+/* Enrollment request section on the lecturer's course page. */
+.lecturer-enrollment-section {
+    margin-bottom: 1.5rem;
+}
+
+.lecturer-enrollment-list {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.lecturer-enrollment-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid #FFE2C5;
+    border-radius: 14px;
+    background: #FFF6EA;
+}
+
+.lecturer-enrollment-student {
+    min-width: 0;
+}
+
+.lecturer-enrollment-student h3 {
+    margin: 0;
+    color: #2F2F2F;
+    font-size: 1rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.lecturer-enrollment-student p {
+    margin: 0.3rem 0 0;
+    color: #81796F;
+    font-size: 0.875rem;
+}
+
+.lecturer-enrollment-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.approve-enrollment-button,
+.reject-enrollment-button {
+    min-height: 40px;
+    padding: 0.55rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        opacity 160ms ease,
+        transform 160ms ease;
+}
+
+.approve-enrollment-button {
+    color: #2F2F2F;
+    background: #FFA14A;
+}
+
+.approve-enrollment-button:hover:not(:disabled) {
+    background: #F58F32;
+}
+
+.reject-enrollment-button {
+    color: #8A3D2D;
+    border-color: #E8B8AA;
+    background: #FFFFFF;
+}
+
+.reject-enrollment-button:hover:not(:disabled) {
+    border-color: #D28B79;
+    background: #FFF1ED;
+}
+
+.approve-enrollment-button:active:not(:disabled),
+.reject-enrollment-button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.approve-enrollment-button:disabled,
+.reject-enrollment-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+@media (max-width: 600px) {
+    .lecturer-enrollment-card {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .lecturer-enrollment-actions {
+        width: 100%;
+    }
+
+    .approve-enrollment-button,
+    .reject-enrollment-button {
+        flex: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .approve-enrollment-button,
+    .reject-enrollment-button {
+        transition: none;
+    }
+}
+

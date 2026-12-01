@@ -5,6 +5,7 @@ import {
     Navigate,
 } from 'react-router-dom'
 
+import StudentCourseCatalog from './pages/StudentCourseCatalog'
 import LoginPage from './pages/LoginPage'
 import StudentDashboard from './pages/StudentDashboard'
 import CourseAssignments from './pages/CourseAssignments'
@@ -47,6 +48,11 @@ function App() {
                         />
                     </Route>
                 </Route>
+
+                <Route
+                    path="/student/catalog"
+                    element={<StudentCourseCatalog />}
+                />
 
                 {/* Default route */}
                 <Route path="/" element={<Navigate to="/login" replace />} />

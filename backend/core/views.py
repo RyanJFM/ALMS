@@ -21,6 +21,24 @@ class CourseViewSet(viewsets.ModelViewSet):
     serializer_class = CourseSerializer
     permission_classes = [IsAuthenticated, IsLecturerOrAdmin]
 
+    # STUDENT: Browse all courses available in the catalog.
+    @action(
+        detail=False,
+        methods=["get"],
+        permission_classes=[IsAuthenticated],
+        url_path="catalog",
+    )
+    
+    def catalog(self, request):
+        courses = Course.objects.select_related("lecturer").all().order_by(
+            "lecturer__username",
+            "code",
+        )
+
+        serializer = self.get_serializer(courses, many=True)
+
+        return Response(serializer.data)
+
     def get_queryset(self):
 
         user = self.request.user

@@ -77,11 +77,17 @@ class EnrollmentSerializer(serializers.ModelSerializer):
     # Return course details instead of only the course ID.
     course = CourseSerializer(read_only=True)
 
+    student_username = serializers.CharField(
+        source='student.username',
+        read_only=True
+    )
+
     class Meta:
         model = Enrollment
         fields = [
             'id',
             'student',
+            'student_username',
             'course',
             'status',
             'reviewed_by',

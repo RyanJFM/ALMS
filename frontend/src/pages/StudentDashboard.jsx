@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getEnrollments } from '../api/enrollments'
+import "../styles/student-course-catalog.css";
 
 function StudentDashboard() {
     const { accessToken } = useAuth()
@@ -10,10 +11,15 @@ function StudentDashboard() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
+    // Only show courses that the lecturer has approved.
+    const approvedEnrollments = enrollments.filter(
+        (enrollment) => enrollment.status === 'approved'
+    )
+
     useEffect(() => {
         async function loadDashboard() {
             try {
-                // Fetch enrolled courses from Django
+                // Fetch enrollment records from Django.
                 const enrollmentData = await getEnrollments(accessToken)
 
                 setEnrollments(enrollmentData)
@@ -37,11 +43,20 @@ function StudentDashboard() {
                     <h1>My Courses</h1>
                 </div>
 
-                {!loading && !error && (
-                    <span className="course-count">
-                        {enrollments.length}
-                    </span>
-                )}
+                <div className="dashboard-heading-actions">
+                    {!loading && !error && (
+                        <span className="course-count">
+                            {approvedEnrollments.length}
+                        </span>
+                    )}
+
+                    <Link
+                        to="/student/catalog"
+                        className="catalog-browse-link"
+                    >
+                        Browse Courses
+                    </Link>
+                </div>
             </div>
 
             {loading && (
@@ -51,19 +66,31 @@ function StudentDashboard() {
             )}
 
             {error && (
-                <p className="dashboard-error">{error}</p>
+                <p className="dashboard-error">
+                    {error}
+                </p>
             )}
 
-            {!loading && !error && enrollments.length === 0 && (
+            {!loading && !error && approvedEnrollments.length === 0 && (
                 <div className="empty-state">
                     <h3>No courses yet</h3>
+                    <p>
+                        Browse the course catalog and request to join a course.
+                    </p>
+
+                    <Link
+                        to="/student/catalog"
+                        className="catalog-browse-link"
+                    >
+                        Browse Courses
+                    </Link>
                 </div>
             )}
 
-            {!loading && !error && enrollments.length > 0 && (
+            {!loading && !error && approvedEnrollments.length > 0 && (
                 <div className="course-grid">
 
-                    {enrollments.map((enrollment) => (
+                    {approvedEnrollments.map((enrollment) => (
                         <Link
                             to={`/student/courses/${enrollment.course.id}`}
                             className="course-card"

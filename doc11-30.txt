@@ -1,0 +1,82 @@
+I'm still trying to understand how the enrollment frontend works
+
+just some front end tips
+
+| Code | When does the effect run? |
+| `useEffect(() => {})` | After every render |
+| `useEffect(() => {}, [])` | After initial mount |
+| `useEffect(() => {}, [accessToken])` | After initial mount and when `accessToken` changes |
+
+what is this re rendering bs..?
+
+1. How does a website normally work?
+Imagine you build a simple webpage using HTML:
+
+    <h1>Welcome to ALMS</h1>
+    <p>You have 3 enrolled courses.</p>
+
+The browser reads the HTML and displays it.
+
+But now imagine the number of enrolled courses changes from 3 to 5.
+
+How does the webpage know that it needs to display 5?
+
+With basic HTML and JavaScript, you would have to manually find the relevant HTML element and update it.
+
+For example:
+document.getElementById("course-count").innerText = 5
+
+This is called direct DOM manipulation.
+
+You are telling the browser exactly which element to change.
+
+That works, but imagine doing this for a large application like ALMS.
+
+You have:
+- Student dashboards.
+- Course catalogs.
+- Enrollment requests.
+- Assignment lists.
+- Lecturer dashboards.
+- Notifications.
+Manually updating every relevant HTML element becomes difficult to manage.
+
+2. React solves this problem differently
+React introduces a different way of thinking:
+
+Instead of manually telling the browser what to change, you tell React what the interface should look like based on the current data.
+
+Let's use your ALMS course catalog.
+
+Imagine your component contains:
+
+    function CourseCatalog() {
+        const [courseCount, setCourseCount] = useState(3)
+
+        return (
+            <div>
+                <h1>Course Catalog</h1>
+                <p>You have {courseCount} courses.</p>
+            </div>
+        )
+    }
+
+Initially, React sees:
+Course Catalog
+
+You have 3 courses.
+
+Now suppose the student requests another course and we execute:
+setCourseCount(4)
+
+React understands that the state has changed.
+
+It re-renders the component, and the displayed result becomes:
+Course Catalog
+
+You have 4 courses.
+
+You didn't manually find the paragraph and change its text. React handled that for you.
+
+That's the beauty of React.
+

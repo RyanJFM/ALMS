@@ -3,12 +3,18 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getCourses } from '../api/courses'
 import {
+    getEnrollments,
+    approveEnrollment,
+    rejectEnrollment
+} from '../api/enrollments'
+import {
     getAssignments,
     createAssignment,
     updateAssignment,
     deleteAssignment
 } from '../api/assignments'
 import '../styles/lecturer-course-assignments.css'
+import '../styles/enrollment-requests.css'
 
 // Convert a backend date into the format required by datetime-local.
 function toLocalDateTimeValue(dateString) {
@@ -30,6 +36,13 @@ function LecturerCourseAssignments() {
     const [assignments, setAssignments] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+
+    // Track enrollment requests for this course.
+    const [pendingEnrollments, setPendingEnrollments] = useState([])
+    const [enrollmentLoading, setEnrollmentLoading] = useState(true)
+    const [enrollmentError, setEnrollmentError] = useState('')
+    const [enrollmentSuccess, setEnrollmentSuccess] = useState('')
+    const [enrollmentActionId, setEnrollmentActionId] = useState(null)
 
     // Store assignment form values.
     const [title, setTitle] = useState('')
@@ -68,13 +81,55 @@ function LecturerCourseAssignments() {
         setAssignments(courseAssignments)
     }
 
+    // Fetch pending enrollment requests belonging to the selected course.
+    async function loadEnrollments() {
+        const enrollmentData = await getEnrollments(accessToken)
+
+        const courseEnrollments = enrollmentData.filter(
+            enrollment =>
+                String(enrollment.course.id) === String(courseId) &&
+                enrollment.status === 'pending'
+        )
+
+        setPendingEnrollments(courseEnrollments)
+    }
+
+    // Approve or reject a student's enrollment request.
+    async function handleEnrollmentAction(enrollmentId, action) {
+        setEnrollmentActionId(`${enrollmentId}-${action}`)
+        setEnrollmentError('')
+        setEnrollmentSuccess('')
+
+        try {
+            if (action === 'approve') {
+                await approveEnrollment(enrollmentId, accessToken)
+            } else {
+                await rejectEnrollment(enrollmentId, accessToken)
+            }
+
+            // Refresh the requests after the lecturer's decision.
+            await loadEnrollments()
+
+            setEnrollmentSuccess(
+                action === 'approve'
+                    ? 'Enrollment request approved.'
+                    : 'Enrollment request rejected.'
+            )
+        } catch (err) {
+            setEnrollmentError(err.message)
+        } finally {
+            setEnrollmentActionId(null)
+        }
+    }
+
     useEffect(() => {
         async function loadCourseAssignments() {
             try {
                 // Fetch the lecturer's courses and accessible assignments.
-                const [courseData, assignmentData] = await Promise.all([
+                const [courseData, assignmentData, enrollmentData] = await Promise.all([
                     getCourses(accessToken),
-                    getAssignments(accessToken)
+                    getAssignments(accessToken),
+                    getEnrollments(accessToken)
                 ])
 
                 // Find the selected course among the lecturer's own courses.
@@ -96,10 +151,20 @@ function LecturerCourseAssignments() {
 
                 setAssignments(courseAssignments)
 
+                // Keep only pending requests for the selected course.
+                const courseEnrollments = enrollmentData.filter(
+                    enrollment =>
+                        String(enrollment.course.id) === String(courseId) &&
+                        enrollment.status === 'pending'
+                )
+
+                setPendingEnrollments(courseEnrollments)
+
             } catch (err) {
                 setError(err.message)
             } finally {
                 setLoading(false)
+                setEnrollmentLoading(false)
             }
         }
 
@@ -251,6 +316,79 @@ function LecturerCourseAssignments() {
                         <h1>{course.title}</h1>
                         <p>Manage assignments for this course.</p>
                     </header>
+
+                    <section className="lecturer-assignments-section lecturer-enrollment-section">
+                        <div className="lecturer-section-heading">
+                            <h2>Enrollment Requests</h2>
+
+                            <span className="lecturer-course-count">
+                                {pendingEnrollments.length} pending
+                            </span>
+                        </div>
+
+                        {enrollmentLoading ? (
+                            <p>Loading enrollment requests...</p>
+                        ) : enrollmentError ? (
+                            <p className="lecturer-error">{enrollmentError}</p>
+                        ) : pendingEnrollments.length === 0 ? (
+                            <div className="lecturer-empty-state">
+                                <h3>No pending requests</h3>
+                                <p>There are no students waiting to join this course.</p>
+                            </div>
+                        ) : (
+                            <div className="lecturer-enrollment-list">
+                                {pendingEnrollments.map((enrollment) => (
+                                    <article
+                                        className="lecturer-enrollment-card"
+                                        key={enrollment.id}
+                                    >
+                                        <div className="lecturer-enrollment-student">
+                                            <h3>{enrollment.student_username}</h3>
+                                            <p>Student enrollment request</p>
+                                        </div>
+
+                                        <div className="lecturer-enrollment-actions">
+                                            <button
+                                                type="button"
+                                                className="approve-enrollment-button"
+                                                onClick={() =>
+                                                    handleEnrollmentAction(
+                                                        enrollment.id,
+                                                        'approve'
+                                                    )
+                                                }
+                                                disabled={Boolean(enrollmentActionId)}
+                                            >
+                                                {enrollmentActionId === `${enrollment.id}-approve`
+                                                    ? 'Approving...'
+                                                    : 'Approve'}
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="reject-enrollment-button"
+                                                onClick={() =>
+                                                    handleEnrollmentAction(
+                                                        enrollment.id,
+                                                        'reject'
+                                                    )
+                                                }
+                                                disabled={Boolean(enrollmentActionId)}
+                                            >
+                                                {enrollmentActionId === `${enrollment.id}-reject`
+                                                    ? 'Rejecting...'
+                                                    : 'Reject'}
+                                            </button>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        )}
+
+                        {enrollmentSuccess && (
+                            <p className="assignment-success">{enrollmentSuccess}</p>
+                        )}
+                    </section>
 
                     <section className="lecturer-assignments-section">
 

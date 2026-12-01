@@ -11,6 +11,7 @@ function Sidebar({ isOpen, onClose }) {
                 heading: 'LEARNING',
                 items: [
                     { label: 'My Courses', path: '/student' },
+                    { label: 'Browse Courses', path: '/student/catalog' },
                 ],
             },
         ],
