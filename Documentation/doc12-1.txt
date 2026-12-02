@@ -1,0 +1,67 @@
+Here's what happens when a student clicks Request to Join:
+
+              REACT FRONTEND
+                     |
+                     |
+          Student clicks button
+                     |
+                     v
+             handleRequest()
+                     |
+                     v
+           requestEnrollment()
+                     |
+                     v
+          Sends POST request
+          course_id + JWT token
+                     |
+                     |
+              DJANGO BACKEND
+                     |
+                     v
+          EnrollmentViewSet.join()
+                     |
+                     v
+          Extract course_id
+                     |
+                     v
+          Find course in database
+                     |
+                     v
+          Identify logged-in student
+                     |
+                     v
+             get_or_create()
+                     |
+             +-------+-------+
+             |               |
+        New record       Existing record
+             |               |
+          Create        Check status
+             |               |
+             |        +------+------+
+             |        |      |      |
+             |     Approved Pending Rejected
+             |        |      |      |
+             |      Error  Error  Reset to
+             |                      pending
+             |                       |
+             +-----------+-----------+
+                         |
+                         v
+                   Serialize data
+                         |
+                         v
+                  Return response
+                         |
+                         v
+                  REACT FRONTEND
+                         |
+                         v
+                   loadCatalog()
+                         |
+                         v
+                 Update React state
+                         |
+                         v
+                  Update the screen

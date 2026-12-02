@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { Outlet } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import Sidebar from './Sidebar'
 import '../../styles/dashboard.css'
@@ -7,13 +7,6 @@ import '../../styles/dashboard.css'
 function DashboardLayout() {
     const { currentUser } = useAuth()
     const [sidebarOpen, setSidebarOpen] = useState(false)
-    const location = useLocation()
-
-    // Close the mobile sidebar whenever the user changes pages.
-    useEffect(() => {
-        setSidebarOpen(false)
-    }, [location.pathname])
-
     return (
         <div className="dashboard-layout">
 

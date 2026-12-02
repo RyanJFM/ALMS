@@ -3,18 +3,12 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getCourses } from '../api/courses'
 import {
-    getEnrollments,
-    approveEnrollment,
-    rejectEnrollment
-} from '../api/enrollments'
-import {
     getAssignments,
     createAssignment,
     updateAssignment,
     deleteAssignment
 } from '../api/assignments'
 import '../styles/lecturer-course-assignments.css'
-import '../styles/enrollment-requests.css'
 
 // Convert a backend date into the format required by datetime-local.
 function toLocalDateTimeValue(dateString) {
@@ -37,16 +31,12 @@ function LecturerCourseAssignments() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
-    // Track enrollment requests for this course.
-    const [pendingEnrollments, setPendingEnrollments] = useState([])
-    const [enrollmentLoading, setEnrollmentLoading] = useState(true)
-    const [enrollmentError, setEnrollmentError] = useState('')
-    const [enrollmentSuccess, setEnrollmentSuccess] = useState('')
-    const [enrollmentActionId, setEnrollmentActionId] = useState(null)
-
     // Store assignment form values.
     const [title, setTitle] = useState('')
     const [dueDate, setDueDate] = useState('')
+    const [maxMark, setMaxMark] = useState('100')
+    const [allowLate, setAllowLate] = useState(true)
+    const [maxAttempts, setMaxAttempts] = useState('5')
 
     // Track assignment creation.
     const [creating, setCreating] = useState(false)
@@ -59,6 +49,9 @@ function LecturerCourseAssignments() {
     // Store the values for the edit form.
     const [editTitle, setEditTitle] = useState('')
     const [editDueDate, setEditDueDate] = useState('')
+    const [editMaxMark, setEditMaxMark] = useState('100')
+    const [editAllowLate, setEditAllowLate] = useState(true)
+    const [editMaxAttempts, setEditMaxAttempts] = useState('5')
 
     // Track assignment updates.
     const [updating, setUpdating] = useState(false)
@@ -81,55 +74,13 @@ function LecturerCourseAssignments() {
         setAssignments(courseAssignments)
     }
 
-    // Fetch pending enrollment requests belonging to the selected course.
-    async function loadEnrollments() {
-        const enrollmentData = await getEnrollments(accessToken)
-
-        const courseEnrollments = enrollmentData.filter(
-            enrollment =>
-                String(enrollment.course.id) === String(courseId) &&
-                enrollment.status === 'pending'
-        )
-
-        setPendingEnrollments(courseEnrollments)
-    }
-
-    // Approve or reject a student's enrollment request.
-    async function handleEnrollmentAction(enrollmentId, action) {
-        setEnrollmentActionId(`${enrollmentId}-${action}`)
-        setEnrollmentError('')
-        setEnrollmentSuccess('')
-
-        try {
-            if (action === 'approve') {
-                await approveEnrollment(enrollmentId, accessToken)
-            } else {
-                await rejectEnrollment(enrollmentId, accessToken)
-            }
-
-            // Refresh the requests after the lecturer's decision.
-            await loadEnrollments()
-
-            setEnrollmentSuccess(
-                action === 'approve'
-                    ? 'Enrollment request approved.'
-                    : 'Enrollment request rejected.'
-            )
-        } catch (err) {
-            setEnrollmentError(err.message)
-        } finally {
-            setEnrollmentActionId(null)
-        }
-    }
-
     useEffect(() => {
         async function loadCourseAssignments() {
             try {
                 // Fetch the lecturer's courses and accessible assignments.
-                const [courseData, assignmentData, enrollmentData] = await Promise.all([
+                const [courseData, assignmentData] = await Promise.all([
                     getCourses(accessToken),
-                    getAssignments(accessToken),
-                    getEnrollments(accessToken)
+                    getAssignments(accessToken)
                 ])
 
                 // Find the selected course among the lecturer's own courses.
@@ -151,20 +102,10 @@ function LecturerCourseAssignments() {
 
                 setAssignments(courseAssignments)
 
-                // Keep only pending requests for the selected course.
-                const courseEnrollments = enrollmentData.filter(
-                    enrollment =>
-                        String(enrollment.course.id) === String(courseId) &&
-                        enrollment.status === 'pending'
-                )
-
-                setPendingEnrollments(courseEnrollments)
-
             } catch (err) {
                 setError(err.message)
             } finally {
                 setLoading(false)
-                setEnrollmentLoading(false)
             }
         }
 
@@ -188,6 +129,9 @@ function LecturerCourseAssignments() {
                     due_date: dueDate
                         ? new Date(dueDate).toISOString()
                         : null,
+                    max_mark: maxMark,
+                    allow_late_submissions: allowLate,
+                    max_attempts: Number(maxAttempts),
                 },
                 accessToken
             )
@@ -195,6 +139,9 @@ function LecturerCourseAssignments() {
             // Clear the form.
             setTitle('')
             setDueDate('')
+            setMaxMark('100')
+            setAllowLate(true)
+            setMaxAttempts('5')
 
             // Refresh the assignment list.
             await loadAssignments()
@@ -242,6 +189,9 @@ function LecturerCourseAssignments() {
         setEditingAssignmentId(assignment.id)
         setEditTitle(assignment.title)
         setEditDueDate(toLocalDateTimeValue(assignment.due_date))
+        setEditMaxMark(String(assignment.max_mark ?? 100))
+        setEditAllowLate(assignment.allow_late_submissions ?? true)
+        setEditMaxAttempts(String(assignment.max_attempts ?? 5))
 
         setEditError('')
         setEditSuccessMessage('')
@@ -252,6 +202,8 @@ function LecturerCourseAssignments() {
         setEditingAssignmentId(null)
         setEditTitle('')
         setEditDueDate('')
+        setEditMaxMark('100')
+        setEditMaxAttempts('5')
         setEditError('')
     }
 
@@ -272,6 +224,9 @@ function LecturerCourseAssignments() {
                     due_date: editDueDate
                         ? new Date(editDueDate).toISOString()
                         : null,
+                    max_mark: editMaxMark,
+                    allow_late_submissions: editAllowLate,
+                    max_attempts: Number(editMaxAttempts),
                 },
                 accessToken
             )
@@ -280,6 +235,8 @@ function LecturerCourseAssignments() {
             setEditingAssignmentId(null)
             setEditTitle('')
             setEditDueDate('')
+            setEditMaxMark('100')
+            setEditMaxAttempts('5')
 
             // Refresh the assignment list.
             await loadAssignments()
@@ -316,79 +273,6 @@ function LecturerCourseAssignments() {
                         <h1>{course.title}</h1>
                         <p>Manage assignments for this course.</p>
                     </header>
-
-                    <section className="lecturer-assignments-section lecturer-enrollment-section">
-                        <div className="lecturer-section-heading">
-                            <h2>Enrollment Requests</h2>
-
-                            <span className="lecturer-course-count">
-                                {pendingEnrollments.length} pending
-                            </span>
-                        </div>
-
-                        {enrollmentLoading ? (
-                            <p>Loading enrollment requests...</p>
-                        ) : enrollmentError ? (
-                            <p className="lecturer-error">{enrollmentError}</p>
-                        ) : pendingEnrollments.length === 0 ? (
-                            <div className="lecturer-empty-state">
-                                <h3>No pending requests</h3>
-                                <p>There are no students waiting to join this course.</p>
-                            </div>
-                        ) : (
-                            <div className="lecturer-enrollment-list">
-                                {pendingEnrollments.map((enrollment) => (
-                                    <article
-                                        className="lecturer-enrollment-card"
-                                        key={enrollment.id}
-                                    >
-                                        <div className="lecturer-enrollment-student">
-                                            <h3>{enrollment.student_username}</h3>
-                                            <p>Student enrollment request</p>
-                                        </div>
-
-                                        <div className="lecturer-enrollment-actions">
-                                            <button
-                                                type="button"
-                                                className="approve-enrollment-button"
-                                                onClick={() =>
-                                                    handleEnrollmentAction(
-                                                        enrollment.id,
-                                                        'approve'
-                                                    )
-                                                }
-                                                disabled={Boolean(enrollmentActionId)}
-                                            >
-                                                {enrollmentActionId === `${enrollment.id}-approve`
-                                                    ? 'Approving...'
-                                                    : 'Approve'}
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                className="reject-enrollment-button"
-                                                onClick={() =>
-                                                    handleEnrollmentAction(
-                                                        enrollment.id,
-                                                        'reject'
-                                                    )
-                                                }
-                                                disabled={Boolean(enrollmentActionId)}
-                                            >
-                                                {enrollmentActionId === `${enrollment.id}-reject`
-                                                    ? 'Rejecting...'
-                                                    : 'Reject'}
-                                            </button>
-                                        </div>
-                                    </article>
-                                ))}
-                            </div>
-                        )}
-
-                        {enrollmentSuccess && (
-                            <p className="assignment-success">{enrollmentSuccess}</p>
-                        )}
-                    </section>
 
                     <section className="lecturer-assignments-section">
 
@@ -434,6 +318,19 @@ function LecturerCourseAssignments() {
                                     onChange={(event) => setDueDate(event.target.value)}
                                 />
                             </div>
+
+                            <div className="assignment-form-group">
+                                <label htmlFor="assignment-max-mark">Maximum Mark</label>
+                                <input id="assignment-max-mark" type="number" min="0.01" step="0.01" value={maxMark} onChange={event => setMaxMark(event.target.value)} required />
+                            </div>
+                            <div className="assignment-form-group">
+                                <label htmlFor="assignment-attempts">Maximum Attempts</label>
+                                <input id="assignment-attempts" type="number" min="1" max="20" value={maxAttempts} onChange={event => setMaxAttempts(event.target.value)} required />
+                            </div>
+                            <label className="assignment-policy-option">
+                                <input type="checkbox" checked={allowLate} onChange={event => setAllowLate(event.target.checked)} />
+                                Allow late submissions
+                            </label>
 
                             {createError && (
                                 <p className="lecturer-error">{createError}</p>
@@ -510,6 +407,19 @@ function LecturerCourseAssignments() {
                                                     />
                                                 </div>
 
+                                                <div className="assignment-form-group">
+                                                    <label htmlFor={`edit-mark-${assignment.id}`}>Maximum Mark</label>
+                                                    <input id={`edit-mark-${assignment.id}`} type="number" min="0.01" step="0.01" value={editMaxMark} onChange={event => setEditMaxMark(event.target.value)} required />
+                                                </div>
+                                                <div className="assignment-form-group">
+                                                    <label htmlFor={`edit-attempts-${assignment.id}`}>Maximum Attempts</label>
+                                                    <input id={`edit-attempts-${assignment.id}`} type="number" min="1" max="20" value={editMaxAttempts} onChange={event => setEditMaxAttempts(event.target.value)} required />
+                                                </div>
+                                                <label className="assignment-policy-option">
+                                                    <input type="checkbox" checked={editAllowLate} onChange={event => setEditAllowLate(event.target.checked)} />
+                                                    Allow late submissions
+                                                </label>
+
                                                 {editError && (
                                                     <p className="lecturer-error">
                                                         {editError}
@@ -546,9 +456,12 @@ function LecturerCourseAssignments() {
                                                             ? `Due: ${new Date(assignment.due_date).toLocaleString()}`
                                                             : 'No due date'}
                                                     </p>
+                                                    <p>Maximum mark: {assignment.max_mark} · {assignment.max_attempts} attempts</p>
+                                                    <p>{assignment.allow_late_submissions ? 'Late work accepted' : 'Late work closed'}</p>
                                                 </div>
 
                                                 <div className="assignment-card-actions">
+                                                    <Link to={`/lecturer/assignments/${assignment.id}/submissions`} className="edit-assignment-button">Submissions &amp; Grades</Link>
                                                     <button
                                                         type="button"
                                                         className="edit-assignment-button"

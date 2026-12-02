@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { getEnrollments } from '../api/enrollments'
 import { getAssignments } from '../api/assignments'
 import '../styles/course-assignments.css'
+import '../styles/assignment-workflow.css'
 
 function CourseAssignments() {
     const { courseId } = useParams()
@@ -26,7 +27,8 @@ function CourseAssignments() {
                 // Find the selected course
                 const selectedEnrollment = enrollmentData.find(
                     enrollment =>
-                        String(enrollment.course.id) === String(courseId)
+                        String(enrollment.course.id) === String(courseId) &&
+                        enrollment.status === 'approved'
                 )
 
                 if (!selectedEnrollment) {
@@ -123,7 +125,24 @@ function CourseAssignments() {
                                                     ? `Due: ${new Date(assignment.due_date).toLocaleDateString()}`
                                                     : 'No due date'}
                                             </p>
+                                            <p>Maximum mark: {assignment.max_mark}</p>
+                                            <p>
+                                                {assignment.submission_status
+                                                    ? `Status: ${assignment.submission_status}${assignment.submission_is_late ? ' · Late' : ''}${assignment.submitted_at ? ` · ${new Date(assignment.submitted_at).toLocaleString()}` : ''}`
+                                                    : 'Not submitted'}
+                                            </p>
+                                            {assignment.due_date &&
+                                                new Date(assignment.due_date) < new Date() &&
+                                                !assignment.submission_status && (
+                                                    <p className="assignment-overdue">Overdue</p>
+                                                )}
                                         </div>
+                                        <Link
+                                            to={`/student/assignments/${assignment.id}`}
+                                            className="assignment-open-link"
+                                        >
+                                            {assignment.submission_status ? 'View submission' : 'Open assignment'}
+                                        </Link>
                                     </article>
                                 ))}
                             </div>

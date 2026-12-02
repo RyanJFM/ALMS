@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect, useRef } from 'react'
 import { loginUser, refreshAccessToken } from '../api/auth'
 import { getCurrentUser } from '../api/user'
@@ -40,7 +41,7 @@ export function AuthProvider({ children }) {
                 setAccessToken(tokens.access)
                 setCurrentUser(user)
 
-            } catch (error) {
+            } catch {
                 // Invalid or expired session: start logged out.
                 sessionStorage.removeItem('refreshToken')
             } finally {

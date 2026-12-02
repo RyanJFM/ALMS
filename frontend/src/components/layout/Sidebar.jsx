@@ -12,6 +12,7 @@ function Sidebar({ isOpen, onClose }) {
                 items: [
                     { label: 'My Courses', path: '/student' },
                     { label: 'Browse Courses', path: '/student/catalog' },
+                    { label: 'Grades & Feedback', path: '/student/grades' },
                 ],
             },
         ],
@@ -21,11 +22,26 @@ function Sidebar({ isOpen, onClose }) {
                 heading: 'TEACHING',
                 items: [
                     { label: 'My Courses', path: '/lecturer' },
+                    { label: 'Enrollment Requests', path: '/lecturer/enrollment-requests' },
                 ],
             },
         ],
 
-        admin: [],
+        admin: [
+            {
+                heading: 'ADMINISTRATION',
+                items: [
+                    { label: 'Dashboard', path: '/admin' },
+                    { label: 'User Management', path: '/admin/users' },
+                    { label: 'Course Management', path: '/admin/courses' },
+                    { label: 'Assignment Management', path: '/admin/assignments' },
+                    { label: 'Enrollment Management', path: '/admin/enrollments' },
+                    { label: 'Submission Management', path: '/admin/submissions' },
+                    { label: 'Grading Overview', path: '/admin/grades' },
+                    { label: 'Activity Logs', path: '/admin/activities' },
+                ],
+            },
+        ],
     }
 
     const sections = navigation[currentUser?.role] || []
