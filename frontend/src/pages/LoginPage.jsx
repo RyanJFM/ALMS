@@ -1,44 +1,39 @@
 import LoginForm from '../components/auth/LoginForm'
+import BrandLogo from '../components/BrandLogo'
 import '../styles/login.css'
 
 function LoginPage() {
   return (
     <main className="login-page">
+      <img
+        className="login-graduation-art"
+        src="/alms-graduates.png"
+        alt=""
+        aria-hidden="true"
+      />
       <section className="welcome-panel">
-        <div className="brand">
-          <div className="brand-mark">A</div>
-          <span>ALMS</span>
-        </div>
-
+        <BrandLogo className="login-brand" />
         <div className="welcome-content">
-          <p className="eyebrow">UNIVERSITY OF PERADENIYA</p>
-
-          <h1>
-            Your learning.
-            <br />
-            Your progress.
-            <br />
-            <span>All in one place.</span>
+          <h1 className="alms-wordmark" aria-label="Academic Learning Management System">
+            <span className="alms-word-line">
+              <span className="alms-word-initial">A</span>cademic
+            </span>
+            <span className="alms-word-line">
+              <span className="alms-word-initial">L</span>earning
+            </span>
+            <span className="alms-word-line">
+              <span className="alms-word-initial">M</span>anagement
+            </span>
+            <span className="alms-word-line">
+              <span className="alms-word-initial">S</span>ystem
+            </span>
           </h1>
-
-          <p className="welcome-description">
-            A smarter way to manage assignments, track your academic
-            progress, and stay organised throughout your learning journey.
-          </p>
-        </div>
-
-        <div className="welcome-footer">
-          <span className="status-dot"></span>
-          Your academic workspace
         </div>
       </section>
 
       <section className="form-panel">
         <div className="login-form-container">
-          <div className="mobile-brand">
-            <div className="brand-mark">A</div>
-            <span>ALMS</span>
-          </div>
+          <BrandLogo className="mobile-brand" />
 
           <div className="form-heading">
             <p className="eyebrow">WELCOME BACK</p>
@@ -48,9 +43,6 @@ function LoginPage() {
 
           <LoginForm />
 
-          <p className="form-footer">
-            ALMS · Assignment Learning Management System
-          </p>
         </div>
       </section>
     </main>

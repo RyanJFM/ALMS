@@ -41,6 +41,10 @@ function DashboardLayout() {
                             {currentUser?.username}
                         </span>
 
+                        <span className="topbar-role">
+                            {currentUser?.role}
+                        </span>
+
                         <span className="user-avatar">
                             {currentUser?.username?.charAt(0).toUpperCase()}
                         </span>

@@ -1,0 +1,196 @@
+/* ALMS shared visual system. Imported after page styles so existing page
+   components keep their structure and behavior while sharing one palette. */
+:root {
+    color-scheme: light;
+    --font-interface: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-editorial: Georgia, "Times New Roman", serif;
+}
+
+html { min-width: 320px; background: #F6F2EC; }
+body { color: #101010; background: #F6F2EC; }
+button, input, select, textarea { font: inherit; }
+button { transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease; }
+button:disabled { cursor: not-allowed; }
+
+.brand-lockup { display: flex; align-items: center; gap: 10px; color: #101010; font-weight: 800; letter-spacing: .09em; }
+.brand-logo-image { display: block; width: 40px; height: 40px; flex: 0 0 auto; object-fit: contain; }
+
+/* Login */
+.login-page { --login-illustration-opacity: 0.80; position: relative; isolation: isolate; overflow: hidden; min-height: 100svh; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); background: #F6F2EC; color: #101010; }
+.welcome-panel { position: relative; min-height: 100svh; padding: 0; background: transparent; }
+.welcome-panel::before, .form-panel::before { position: absolute; inset: 0; z-index: 0; content: ""; pointer-events: none; }
+.welcome-panel::before { background: #E6D5BD; }
+.form-panel::before { background: #F6F2EC; }
+.login-brand { position: absolute; z-index: 2; top: 5%; left: 4.2%; justify-content: flex-start; gap: 11px; padding: 14px 13px; border-radius: 18px; background: #F6F2EC; text-align: left; font-size: 17px; letter-spacing: .14em; }
+.login-brand .brand-logo-image { width: 46px; height: auto; }
+.welcome-content { position: absolute; z-index: 2; top: 18.7%; left: 19.7%; width: 56.5%; margin: 0; }
+.welcome-content .alms-wordmark { margin: 0; color: #D5360C; font-family: "Palatino Linotype", "Book Antiqua", var(--font-editorial); font-size: clamp(48px, 5.2vw, 104px); font-weight: 500; line-height: 1; letter-spacing: -.035em; }
+.welcome-content .alms-word-line { display: block; white-space: nowrap; }
+.welcome-content .alms-word-initial { color: inherit; font-weight: inherit; }
+.login-graduation-art { position: absolute; z-index: 1; top: 61.5%; left: 10.2%; display: block; width: 54.5%; height: 37.5%; max-width: none; object-fit: contain; object-position: center; opacity: var(--login-illustration-opacity); pointer-events: none; user-select: none; }
+.form-panel { position: relative; min-height: 100svh; padding: clamp(28px, 6vw, 88px); background: transparent; }
+.login-form-container { position: relative; z-index: 2; max-width: 410px; }
+.mobile-brand { display: none; }
+.form-heading { margin-bottom: 32px; }
+.form-heading .eyebrow { margin: 0 0 12px; color: #9E2609; font-size: 11px; letter-spacing: .13em; }
+.form-heading h2 { margin: 0 0 10px; color: #101010; font-family: var(--font-editorial); font-size: clamp(30px, 3vw, 39px); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
+.form-heading > p:last-child { margin: 0; color: #625B53; line-height: 1.6; }
+.login-form { gap: 20px; }
+.form-group { gap: 8px; }
+.form-group label { color: #101010; font-size: 13px; font-weight: 650; }
+.form-group input { min-height: 48px; padding: 12px 14px; border: 1px solid #CBBBA7; border-radius: 7px; background: #FFFCF7; color: #101010; }
+.form-group input::placeholder { color: #766D63; }
+.form-group input:focus { outline: 0; border-color: #D5360C; box-shadow: 0 0 0 3px rgba(213, 54, 12, .14); }
+.login-button { min-height: 48px; padding: 12px 16px; border: 1px solid #D5360C; border-radius: 7px; background: #D5360C; color: #fff; font-weight: 700; }
+.login-button:hover:not(:disabled) { background: #B72C0A; border-color: #B72C0A; transform: none; }
+.login-button:active { transform: translateY(1px); }
+.login-button:disabled { opacity: .6; }
+.error-message { color: #A12622; }
+.success-message { color: #236B3B; }
+
+/* App shell and navigation */
+.dashboard-layout { min-height: 100svh; background: #F6F2EC; }
+.dashboard-sidebar { width: var(--sidebar-width); padding: 24px 17px 18px; overflow-y: auto; background: #E6D5BD; border-right: 1px solid #D1BFA7; }
+.sidebar-brand { gap: 10px; padding: 2px 10px 20px; color: #101010; font-size: 17px; letter-spacing: .12em; }
+.sidebar-brand .brand-logo-image { width: 38px; height: 38px; }
+.sidebar-user { gap: 11px; padding: 15px 9px; margin-top: 0; border-top: 1px solid rgba(16,16,16,.12); border-bottom: 1px solid rgba(16,16,16,.12); }
+.sidebar-user-avatar, .user-avatar { width: 36px; height: 36px; background: #101010; color: #E6D5BD; font-size: 13px; }
+.sidebar-username { color: #101010; font-size: 13px; }
+.sidebar-role { color: #625B53; }
+.sidebar-navigation { padding-top: 22px; }
+.sidebar-section { margin-bottom: 20px; }
+.sidebar-section-heading { margin-bottom: 8px; color: #655746; font-size: 10px; letter-spacing: .12em; }
+.sidebar-link { min-height: 40px; gap: 10px; padding: 0 10px; margin-bottom: 3px; border-radius: 7px; color: #302820; font-size: 13px; font-weight: 600; }
+.sidebar-link-icon { display: inline-grid; width: 20px; place-items: center; color: #62513E; font-size: 16px; line-height: 1; }
+.sidebar-link:hover { background: rgba(255,252,247,.62); color: #101010; }
+.sidebar-link.active { background: #D5360C; color: #fff; }
+.sidebar-link.active .sidebar-link-icon { color: #fff; }
+.sidebar-footer { padding-top: 12px; border-color: rgba(16,16,16,.12); }
+.sidebar-logout { min-height: 40px; border-radius: 7px; color: #4F4032; font-size: 13px; }
+.sidebar-logout:hover { background: #FCE8E6; color: #A12622; }
+.dashboard-main { min-width: 0; }
+.dashboard-topbar { position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 0 clamp(18px, 4vw, 54px); background: rgba(255,252,247,.94); border-color: #E3D9CD; backdrop-filter: blur(10px); }
+.topbar-user { gap: 10px; }
+.topbar-greeting { color: #101010; font-size: 13px; font-weight: 650; }
+.topbar-role { padding: 5px 9px; border: 1px solid #D7C9B7; border-radius: 999px; color: #625B53; font-size: 11px; text-transform: capitalize; }
+.dashboard-content { max-width: 1500px; padding: 34px clamp(18px, 4vw, 54px) 56px; animation: none; }
+.mobile-menu-button { border-color: #CBBBA7; border-radius: 7px; background: #FFFCF7; color: #101010; }
+.sidebar-overlay { background: rgba(16,16,16,.38); }
+
+/* Shared page hierarchy, cards, controls, and status feedback */
+.student-dashboard, .lecturer-dashboard, .course-assignments-page, .lecturer-course-page, .workflow-page, .admin-page { min-height: 0; padding: 0; background: transparent; color: #101010; }
+.page-heading, .catalog-heading, .lecturer-header, .course-page-header, .lecturer-course-page-header, .admin-page-heading, .workflow-header { margin-bottom: 24px; }
+.page-heading h1, .catalog-heading h1, .lecturer-header h1, .course-page-header h1, .lecturer-course-page-header h1, .admin-page-heading h1, .workflow-header h1 { color: #101010; font-family: var(--font-editorial); font-size: clamp(27px, 3vw, 37px); font-weight: 600; letter-spacing: -.035em; line-height: 1.16; }
+.page-eyebrow, .dashboard-label, .admin-page .page-eyebrow, .workflow-page .page-eyebrow { color: #9E2609 !important; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+.dashboard-label { color: #9E2609 !important; }
+.course-count, .catalog-count, .lecturer-course-count { min-height: 32px; padding: 7px 11px; border: 1px solid #D7C9B7; border-radius: 999px; background: #E6D5BD; color: #101010; font-size: 12px; font-weight: 700; }
+.course-grid, .lecturer-course-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 15px; }
+.catalog-course-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 285px)); gap: 15px; }
+.course-card, .catalog-course-card, .lecturer-course-card, .assignment-card, .lecturer-assignment-card, .lecturer-enrollment-card, .workflow-card, .admin-stat-card, .admin-panel, .admin-quick-card, .admin-form, .admin-record-card, .catalog-empty, .lecturer-empty-state, .empty-state {
+    border: 1px solid #D7C9B7;
+    border-radius: 10px;
+    background: #FFFCF7;
+    box-shadow: none;
+}
+.course-card, .catalog-course-card, .lecturer-course-card { padding: 20px; }
+.course-card:hover, .lecturer-course-card:hover { transform: translateY(-2px); border-color: #D5360C; box-shadow: 0 5px 14px rgba(16,16,16,.055); }
+.catalog-course-card:hover { transform: translateY(-2px); border-color: #D5360C; }
+.course-card h3, .catalog-course-card h3, .lecturer-course-card h3 { color: #101010; }
+.course-code, .catalog-course-code, .lecturer-course-code { padding: 5px 8px; border-radius: 5px; background: #F1E6D7; color: #8F260E; font-size: 11px; font-weight: 750; }
+.course-lecturer, .catalog-course-lecturer, .lecturer-course-info, .catalog-subtitle, .lecturer-group-heading p { color: #625B53; }
+.lecturer-avatar { width: 40px; height: 40px; border-radius: 8px; background: #E6D5BD; color: #101010; }
+.catalog-request-button, .catalog-browse-link, .create-assignment-button, .save-assignment-button, .approve-enrollment-button, .workflow-primary, .login-button {
+    border: 1px solid #D5360C;
+    border-radius: 7px;
+    background: #D5360C;
+    color: #fff;
+    font-weight: 680;
+    text-decoration: none;
+}
+.catalog-request-button:hover:not(:disabled), .catalog-browse-link:hover, .create-assignment-button:hover, .save-assignment-button:hover, .approve-enrollment-button:hover:not(:disabled), .workflow-primary:hover:not(:disabled) { border-color: #B72C0A; background: #B72C0A; color: #fff; }
+.catalog-request-button:disabled { border-color: #D7C9B7; background: #E6D5BD; color: #4F473F; opacity: 1; }
+.reject-enrollment-button, .cancel-assignment-button, .workflow-secondary, .edit-assignment-button, .admin-button { border: 1px solid #BDAA93; border-radius: 7px; background: #FFFCF7; color: #101010; }
+.reject-enrollment-button:hover:not(:disabled), .cancel-assignment-button:hover, .workflow-secondary:hover, .edit-assignment-button:hover, .admin-button:hover { border-color: #D5360C; background: #F3E8DB; color: #101010; }
+.delete-assignment-button, .admin-button.danger { border-color: #B94637; color: #A12622; }
+.delete-assignment-button:hover, .admin-button.danger:hover { background: #FCE8E6; }
+.admin-status, .admin-stat-card, .admin-panel, .admin-quick-card, .admin-form, .admin-record-card { border-radius: 10px; }
+.admin-stat-card, .admin-panel, .admin-form, .admin-record-card { border-color: #D7C9B7; box-shadow: none; }
+.admin-quick-card { transition: border-color 160ms ease, background-color 160ms ease; }
+.admin-quick-card:hover { transform: none; border-color: #D5360C; background: #FBF4EA; box-shadow: none; }
+.admin-quick-card h2, .admin-stat-card strong, .admin-record-card h2 { color: #101010; }
+.admin-quick-card span, .admin-back-link, .admin-panel > a, .assignment-open-link, .back-link, .lecturer-back-link { color: #9E2609; }
+.admin-form input, .admin-form select, .admin-list-toolbar input, .admin-list-toolbar select, .assignment-form-group input, .workflow-filter select, .grade-form input, .grade-form textarea {
+    border: 1px solid #CBBBA7;
+    border-radius: 7px;
+    background: #FFFCF7;
+    color: #101010;
+}
+.admin-form input:focus, .admin-form select:focus, .admin-list-toolbar input:focus, .admin-list-toolbar select:focus, .assignment-form-group input:focus, .workflow-filter select:focus, .grade-form input:focus, .grade-form textarea:focus { outline: 0; border-color: #D5360C; box-shadow: 0 0 0 3px rgba(213,54,12,.12); }
+.admin-form .workflow-secondary { background: #FFFCF7; }
+.admin-success, .catalog-alert-success, .workflow-success, .assignment-success { color: #236B3B; }
+.catalog-alert-success { background: #E7F1E8; }
+.catalog-alert-error, .dashboard-error, .lecturer-error { border-radius: 7px; background: #FCE8E6; color: #A12622; }
+.admin-status.status-approved { background: #E7F1E8; color: #236B3B; }
+.admin-status.status-pending { background: #F7EBD0; color: #805A12; }
+.admin-status.status-rejected { background: #FCE8E6; color: #A12622; }
+.assignment-overdue { color: #A12622 !important; }
+.assignment-card, .lecturer-assignment-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.lecturer-assignment-card .edit-assignment-form { min-width: 0; }
+.dashboard-message, .empty-state, .catalog-empty, .lecturer-empty-state { border: 1px dashed #CBBBA7; border-radius: 10px; background: rgba(255,252,247,.72); color: #625B53; }
+.empty-state h3, .catalog-empty h3, .lecturer-empty-state h3 { color: #101010; }
+.workflow-card { padding: 20px; }
+.workflow-grade { border-radius: 8px; background: #F4EBDD; }
+.admin-record-list, .lecturer-assignment-list, .lecturer-enrollment-list, .assignment-list { gap: 12px; }
+.admin-record-card, .lecturer-enrollment-card { flex-wrap: wrap; }
+.submission-row, .grade-row, .admin-activity-item { border-color: #E3D9CD; }
+.grade-row strong { color: #101010; }
+.admin-note, .workflow-page small { color: #625B53; }
+.catalog-heading h1, .page-heading h1, .admin-page-heading h1, .workflow-header h1 { text-wrap: balance; }
+.lecturer-section-heading h2, .section-heading h2, .assignments-section h2, .admin-panel h2 { color: #101010; }
+
+/* Responsive layout */
+@media (max-width: 1400px) {
+    .login-graduation-art { left: 10.2%; width: 42%; }
+}
+@media (max-width: 950px) {
+    .admin-stat-grid { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+    .admin-quick-links { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+}
+@media (max-width: 700px) {
+    .dashboard-sidebar { width: min(84vw, 310px); padding: 18px 14px; }
+    .sidebar-navigation { padding-top: 16px; }
+    .sidebar-section { margin-bottom: 12px; }
+    .sidebar-link { min-height: 38px; }
+    .dashboard-topbar { min-height: 58px; padding: 0 18px; }
+    .dashboard-content { padding: 24px 18px 42px; }
+    .login-page { grid-template-columns: 1fr; }
+    .welcome-panel { display: none; }
+    .login-graduation-art { display: none; }
+    .form-panel { min-height: 100svh; padding: 32px 22px; }
+    .mobile-brand { display: flex; justify-content: center; margin: 0 auto 36px; font-size: 17px; }
+    .mobile-brand .brand-logo-image { width: 38px; height: 38px; }
+    .form-heading h2 { font-size: 30px; }
+}
+@media (max-width: 620px) {
+    .page-heading, .catalog-heading, .lecturer-header, .section-heading, .lecturer-section-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+    .course-grid, .catalog-course-grid, .lecturer-course-grid { grid-template-columns: minmax(0, 1fr); }
+    .course-card { min-height: 0; }
+    .admin-page-heading { align-items: flex-start; }
+    .admin-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-quick-links { grid-template-columns: 1fr; }
+    .admin-form { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    .admin-form h2, .admin-form-actions { grid-column: auto; }
+    .admin-list-toolbar { flex-wrap: wrap; }
+    .admin-list-toolbar input { min-width: 100%; }
+    .admin-list-toolbar select { flex: 1 1 140px; min-width: 0; }
+    .admin-record-card, .lecturer-enrollment-card { align-items: stretch; flex-direction: column; padding: 15px; }
+    .assignment-card, .lecturer-assignment-card { align-items: stretch; flex-direction: column; }
+    .admin-actions, .lecturer-enrollment-actions { justify-content: flex-start; flex-wrap: wrap; }
+    .submission-row-heading, .grade-row { align-items: stretch; flex-direction: column; }
+    .grade-form { grid-template-columns: minmax(0, 1fr); }
+    .workflow-page { overflow-wrap: anywhere; }
+    .course-page-header h1, .lecturer-course-page-header h1, .workflow-header h1 { font-size: 27px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

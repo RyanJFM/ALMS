@@ -98,9 +98,6 @@ function StudentCourseCatalog() {
                     </p>
                 </div>
 
-                <span className="catalog-count">
-                    {courses.length} courses
-                </span>
             </div>
 
             {error && (

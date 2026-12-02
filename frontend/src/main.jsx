@@ -8,6 +8,7 @@ import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext'
 // loads global CSS
 import './styles/global.css'
+import './styles/redesign.css'
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>

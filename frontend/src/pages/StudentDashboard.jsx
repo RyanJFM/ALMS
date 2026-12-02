@@ -44,12 +44,6 @@ function StudentDashboard() {
                 </div>
 
                 <div className="dashboard-heading-actions">
-                    {!loading && !error && (
-                        <span className="course-count">
-                            {approvedEnrollments.length}
-                        </span>
-                    )}
-
                     <Link
                         to="/student/catalog"
                         className="catalog-browse-link"

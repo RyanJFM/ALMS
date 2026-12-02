@@ -1,7 +1,7 @@
 :root {
-    font-family: Inter, Arial, sans-serif;
-    color: #2F2F2F;
-    background: #FFF6EA;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #101010;
+    background: #F6F2EC;
 
     font-synthesis: none;
     text-rendering: optimizeLegibility;
@@ -9,26 +9,30 @@
     -moz-osx-font-smoothing: grayscale;
 
     /* ALMS design tokens */
-    --color-primary: #FFA14A;
-    --color-primary-hover: #F58F32;
-    --color-primary-dark: #C56B1D;
+    --color-primary: #D5360C;
+    --color-primary-hover: #B72C0A;
+    --color-primary-dark: #9E2609;
 
-    --color-background: #FFF6EA;
-    --color-secondary: #FFE2C5;
-    --color-surface: #FFFFFF;
+    --color-background: #F6F2EC;
+    --color-secondary: #E6D5BD;
+    --color-surface: #FFFCF7;
 
-    --color-text: #2F2F2F;
-    --color-muted: #81796F;
-    --color-border: #EAE2D8;
+    --color-text: #101010;
+    --color-muted: #625B53;
+    --color-border: #D7C9B7;
 
     --color-error: #A12622;
     --color-error-background: #FCE8E6;
+    --color-success: #236B3B;
+    --color-success-background: #E7F1E8;
+    --color-warning: #805A12;
+    --color-warning-background: #F7EBD0;
 
-    --sidebar-width: 250px;
+    --sidebar-width: 264px;
 
-    --radius-small: 8px;
-    --radius-medium: 12px;
-    --radius-large: 16px;
+    --radius-small: 6px;
+    --radius-medium: 10px;
+    --radius-large: 12px;
 
     --transition-fast: 180ms ease;
     --transition-normal: 280ms ease;
@@ -62,7 +66,9 @@ a {
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
-    outline: 3px solid rgba(255, 161, 74, 0.45);
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(213, 54, 12, 0.28);
     outline-offset: 3px;
 }
