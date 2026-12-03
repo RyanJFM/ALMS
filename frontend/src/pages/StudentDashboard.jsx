@@ -42,15 +42,6 @@ function StudentDashboard() {
                     <p className="page-eyebrow">YOUR LEARNING</p>
                     <h1>My Courses</h1>
                 </div>
-
-                <div className="dashboard-heading-actions">
-                    <Link
-                        to="/student/catalog"
-                        className="catalog-browse-link"
-                    >
-                        Browse Courses
-                    </Link>
-                </div>
             </div>
 
             {loading && (

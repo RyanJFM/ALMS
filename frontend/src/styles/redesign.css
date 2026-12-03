@@ -51,7 +51,7 @@ button:disabled { cursor: not-allowed; }
 /* App shell and navigation */
 .dashboard-layout { min-height: 100svh; background: #F6F2EC; }
 .dashboard-sidebar { width: var(--sidebar-width); padding: 24px 17px 18px; overflow-y: auto; background: #E6D5BD; border-right: 1px solid #D1BFA7; }
-.sidebar-brand { gap: 10px; padding: 2px 10px 20px; color: #101010; font-size: 17px; letter-spacing: .12em; }
+.sidebar-brand { gap: 10px; padding: 2px 10px 20px; border-bottom: 1px solid rgba(16,16,16,.12); color: #101010; font-size: 17px; letter-spacing: .12em; }
 .sidebar-brand .brand-logo-image { width: 38px; height: 38px; }
 .sidebar-user { gap: 11px; padding: 15px 9px; margin-top: 0; border-top: 1px solid rgba(16,16,16,.12); border-bottom: 1px solid rgba(16,16,16,.12); }
 .sidebar-user-avatar, .user-avatar { width: 36px; height: 36px; background: #101010; color: #E6D5BD; font-size: 13px; }
@@ -66,8 +66,8 @@ button:disabled { cursor: not-allowed; }
 .sidebar-link.active { background: #D5360C; color: #fff; }
 .sidebar-link.active .sidebar-link-icon { color: #fff; }
 .sidebar-footer { padding-top: 12px; border-color: rgba(16,16,16,.12); }
-.sidebar-logout { min-height: 40px; border-radius: 7px; color: #4F4032; font-size: 13px; }
-.sidebar-logout:hover { background: #FCE8E6; color: #A12622; }
+.sidebar-logout { justify-content: center; min-height: 40px; border: 1px solid #D5360C; border-radius: 7px; background: #D5360C; color: #fff; font-size: 13px; }
+.sidebar-logout:hover { background: #B72C0A; border-color: #B72C0A; color: #fff; }
 .dashboard-main { min-width: 0; }
 .dashboard-topbar { position: sticky; top: 0; z-index: 50; min-height: 64px; padding: 0 clamp(18px, 4vw, 54px); background: rgba(255,252,247,.94); border-color: #E3D9CD; backdrop-filter: blur(10px); }
 .topbar-user { gap: 10px; }
@@ -82,6 +82,7 @@ button:disabled { cursor: not-allowed; }
 .page-heading, .catalog-heading, .lecturer-header, .course-page-header, .lecturer-course-page-header, .admin-page-heading, .workflow-header { margin-bottom: 24px; }
 .page-heading h1, .catalog-heading h1, .lecturer-header h1, .course-page-header h1, .lecturer-course-page-header h1, .admin-page-heading h1, .workflow-header h1 { color: #101010; font-family: var(--font-editorial); font-size: clamp(27px, 3vw, 37px); font-weight: 600; letter-spacing: -.035em; line-height: 1.16; }
 .page-eyebrow, .dashboard-label, .admin-page .page-eyebrow, .workflow-page .page-eyebrow { color: #9E2609 !important; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+.page-heading .page-eyebrow, .catalog-heading .page-eyebrow, .workflow-header .page-eyebrow, .admin-page-heading .page-eyebrow { font-size: 12px; }
 .dashboard-label { color: #9E2609 !important; }
 .course-count, .catalog-count, .lecturer-course-count { min-height: 32px; padding: 7px 11px; border: 1px solid #D7C9B7; border-radius: 999px; background: #E6D5BD; color: #101010; font-size: 12px; font-weight: 700; }
 .course-grid, .lecturer-course-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 15px; }

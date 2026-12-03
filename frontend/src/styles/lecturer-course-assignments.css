@@ -18,8 +18,45 @@
 }
 
 .lecturer-course-page-header {
+    position: relative;
     padding-bottom: 32px;
     border-bottom: 1px solid #E8DCCF;
+}
+
+.lecturer-course-page-header .lecturer-back-link {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1px solid #D5360C;
+    border-radius: 7px;
+    background: #D5360C;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.lecturer-course-page-header .lecturer-back-link:hover {
+    border-color: #B72C0A;
+    background: #B72C0A;
+    color: #fff;
+    text-decoration: none;
+}
+
+.lecturer-course-page-header .dashboard-label {
+    padding-right: 220px;
+}
+
+.lecturer-course-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
 }
 
 .lecturer-course-page-header h1 {
@@ -27,8 +64,14 @@
     font-size: 2.2rem;
 }
 
-.lecturer-course-page-header > p:last-child {
-    color: #77716B;
+.lecturer-course-page-header .lecturer-course-code {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #F1E6D7;
+    color: #8F260E;
+    font-size: 14px;
+    font-weight: 750;
+    letter-spacing: .03em;
 }
 
 .lecturer-assignments-section {
@@ -70,6 +113,15 @@
 
     .lecturer-course-page-header h1 {
         font-size: 1.7rem;
+    }
+
+    .lecturer-course-page-header .lecturer-back-link {
+        position: static;
+        margin-bottom: 20px;
+    }
+
+    .lecturer-course-page-header .dashboard-label {
+        padding-right: 0;
     }
 }
 

@@ -21,6 +21,32 @@
     color: #77716b;
 }
 
+.catalog-back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #D5360C;
+    border-radius: 999px;
+    background: #D5360C;
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.catalog-back-link:hover {
+    border-color: #B72C0A;
+    background: #B72C0A;
+    color: #fff;
+}
+
+.catalog-back-link:focus-visible {
+    outline: 3px solid rgba(213, 54, 12, .25);
+    outline-offset: 3px;
+}
+
 .catalog-count {
     padding: 10px 16px;
     border-radius: 999px;

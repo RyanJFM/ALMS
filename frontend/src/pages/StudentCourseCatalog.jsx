@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getCourseCatalog } from '../api/courses'
 import {
@@ -93,11 +94,8 @@ function StudentCourseCatalog() {
                 <div>
                     <p className="page-eyebrow">EXPLORE LEARNING</p>
                     <h1>Course Catalog</h1>
-                    <p className="catalog-subtitle">
-                        Browse courses and request to join.
-                    </p>
                 </div>
-
+                <Link className="catalog-back-link" to="/student">Back to My Courses</Link>
             </div>
 
             {error && (

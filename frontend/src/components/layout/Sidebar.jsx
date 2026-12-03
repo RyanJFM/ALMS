@@ -70,30 +70,10 @@ function Sidebar({ isOpen, onClose }) {
             {/* Brand */}
             <BrandLogo className="sidebar-brand" />
 
-            {/* User information */}
-            <div className="sidebar-user">
-                <div className="sidebar-user-avatar">
-                    {currentUser?.username?.charAt(0).toUpperCase()}
-                </div>
-
-                <div>
-                    <p className="sidebar-username">
-                        {currentUser?.username}
-                    </p>
-                    <p className="sidebar-role">
-                        {currentUser?.role}
-                    </p>
-                </div>
-            </div>
-
             {/* Role-specific navigation */}
             <nav className="sidebar-navigation">
                 {sections.map((section) => (
                     <div className="sidebar-section" key={section.heading}>
-                        <p className="sidebar-section-heading">
-                            {section.heading}
-                        </p>
-
                         {section.items.map((item) => (
                             <NavLink
                                 key={item.label}
@@ -123,7 +103,6 @@ function Sidebar({ isOpen, onClose }) {
                     onClick={logout}
                 >
                     <span>Logout</span>
-                    <span aria-hidden="true">↗</span>
                 </button>
             </div>
 

@@ -36,7 +36,7 @@ function AdminDashboard() {
 
     return <section className="admin-page">
         <header className="admin-page-heading">
-            <div><p className="page-eyebrow">PLATFORM OVERVIEW</p><h1>Admin Dashboard</h1><p>Academic activity and system management.</p></div>
+            <div><p className="page-eyebrow">PLATFORM OVERVIEW</p><h1>Admin Dashboard</h1></div>
         </header>
         {loading && <p className="dashboard-message">Loading dashboard...</p>}
         {error && <p className="dashboard-error">{error}</p>}
@@ -49,7 +49,7 @@ function AdminDashboard() {
             </div>
             <div className="admin-quick-links">
                 {sections.map(([key, title, description]) => <Link to={`/admin/${key}`} className="admin-quick-card" key={key}>
-                    <h2>{title}</h2><p>{description}</p><span>Open section →</span>
+                    <h2>{title}</h2><p>{description}</p><span>Open section</span>
                 </Link>)}
             </div>
             <div className="admin-overview-columns">
@@ -65,7 +65,7 @@ function AdminDashboard() {
                         <div><strong>{item.action.replaceAll('.', ' ')}</strong><p>{item.description || item.object_type}</p></div>
                         <small>{new Date(item.created_at).toLocaleString()}</small>
                     </article>) : <p>Activity will appear as changes are made.</p>}
-                    <Link to="/admin/activities">View activity log →</Link>
+                    <Link to="/admin/activities">View activity log</Link>
                 </section>
             </div>
         </>}

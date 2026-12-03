@@ -24,7 +24,7 @@ function StudentGrades() {
         <header className="workflow-header">
             <p className="page-eyebrow">YOUR RESULTS</p>
             <h1>Grades &amp; Feedback</h1>
-            <p>See marks and lecturer feedback across your courses.</p>
+            <Link className="grades-back-link" to="/student">Back to My Courses</Link>
         </header>
         {loading && <p className="dashboard-message">Loading grades...</p>}
         {error && <p className="dashboard-error">{error}</p>}
@@ -43,7 +43,6 @@ function StudentGrades() {
                     <strong>{item.mark} / {item.max_mark}<small>{item.percentage}%</small></strong>
                 </article>)}
             </section>
-            <Link className="back-link" to="/student">← Back to My Courses</Link>
         </>}
     </section>
 }
