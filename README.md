@@ -146,11 +146,9 @@ The recommended way to run ALMS is using Docker Compose.
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/me50/Ryan-MRJF.git
 cd Alms
 ```
-
-Replace `YOUR_GITHUB_REPOSITORY_URL` with the actual GitHub repository URL.
 
 ### 2. Configure environment variables
 
