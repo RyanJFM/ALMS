@@ -244,7 +244,7 @@ function AdminManagementPage() {
     return <section className="admin-page">
         <div className="admin-page-heading">
             <div><p className="page-eyebrow">ADMINISTRATION</p><h1>{sectionTitles[section] || 'Admin Management'}</h1></div>
-            <Link className="admin-back-link" to="/admin">← Dashboard</Link>
+            <Link className="admin-back-link" to="/admin">Dashboard</Link>
         </div>
         {error && <p className="dashboard-error">{error}</p>}
         {notice && <p className="admin-success">{notice}</p>}

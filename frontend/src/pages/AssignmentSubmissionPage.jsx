@@ -62,14 +62,16 @@ function AssignmentSubmissionPage() {
 
     return (
         <section className="workflow-page">
-            <Link to={assignment ? `/student/courses/${assignment.course}` : '/student'} className="back-link">
-                ← Back to course
-            </Link>
             {loading && <p className="dashboard-message">Loading assignment...</p>}
             {error && <p className="dashboard-error">{error}</p>}
             {!loading && assignment && !error && <>
                 <header className="workflow-header">
-                    <p className="page-eyebrow">{assignment.course_title || 'ASSIGNMENT'}</p>
+                    <Link
+                        to={`/student/courses/${assignment.course}`}
+                        className="workflow-back-button"
+                    >
+                        Back to course
+                    </Link>
                     <h1>{assignment.title}</h1>
                     <p>{assignment.due_date ? `Due ${new Date(assignment.due_date).toLocaleString()}` : 'No deadline'}</p>
                     <p>Maximum mark: {assignment.max_mark}</p>

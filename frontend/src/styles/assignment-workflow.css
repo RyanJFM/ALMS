@@ -8,6 +8,25 @@
 .workflow-header { position: relative; min-height: 120px; margin: 8px 0 28px; padding-right: 230px; }
 .workflow-header h1 { margin: 8px 0; font-size: 2.25rem; }
 .workflow-header p { color: #77716B; }
+.workflow-back-button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #D5360C;
+    border-radius: 7px;
+    background: #D5360C;
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.workflow-back-button:hover { border-color: #B72C0A; background: #B72C0A; color: #fff; }
+.workflow-back-button:focus-visible { outline: 3px solid rgba(213, 54, 12, .25); outline-offset: 3px; }
 .grades-back-link {
     position: absolute;
     top: 50%;
@@ -81,6 +100,7 @@
     .workflow-page { padding: 28px 5%; }
     .workflow-header { min-height: 0; padding-right: 0; }
     .grades-back-link { position: static; margin-top: 14px; transform: none; }
+    .workflow-back-button { position: static; margin: 0 0 14px auto; }
     .workflow-header h1 { font-size: 1.8rem; }
     .submission-row-heading, .grade-row { flex-direction: column; }
     .grade-form { grid-template-columns: 1fr; }

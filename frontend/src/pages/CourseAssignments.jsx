@@ -57,11 +57,6 @@ function CourseAssignments() {
 
     return (
         <div className="course-assignments-page">
-
-            <Link to="/student" className="back-link">
-                ← Back to My Courses
-            </Link>
-
             {loading && (
                 <p className="dashboard-message">
                     Loading course assignments...
@@ -76,13 +71,18 @@ function CourseAssignments() {
                 <>
                     {/* Course header */}
                     <header className="course-page-header">
+                        <Link to="/student" className="course-back-button">
+                            Back to My Courses
+                        </Link>
+
                         <p className="dashboard-label">
                             COURSE ASSIGNMENTS
                         </p>
 
-                        <p className="course-code">{course.code}</p>
-
-                        <h1>{course.title}</h1>
+                        <div className="course-page-title">
+                            <h1>{course.title}</h1>
+                            <span className="course-code">{course.code}</span>
+                        </div>
 
                         <p>
                             Lecturer: {

@@ -74,7 +74,6 @@ function LoginForm() {
         disabled={loading}
       >
         {loading ? 'Signing in...' : 'Sign in'}
-        {!loading && <span aria-hidden="true">→</span>}
       </button>
 
       {currentUser && (

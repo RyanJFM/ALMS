@@ -50,6 +50,7 @@
 
 .lecturer-course-page-header .dashboard-label {
     padding-right: 220px;
+    font-size: 13px;
 }
 
 .lecturer-course-title {
@@ -61,7 +62,7 @@
 
 .lecturer-course-page-header h1 {
     margin: 12px 0;
-    font-size: 2.2rem;
+    font-size: clamp(27px, 3vw, 37px);
 }
 
 .lecturer-course-page-header .lecturer-course-code {
@@ -69,9 +70,10 @@
     border-radius: 999px;
     background: #F1E6D7;
     color: #8F260E;
-    font-size: 14px;
+    font-size: 2.2rem;
     font-weight: 750;
     letter-spacing: .03em;
+    line-height: 1.16;
 }
 
 .lecturer-assignments-section {
@@ -85,7 +87,8 @@
 }
 
 .lecturer-assignment-card {
-    padding: 22px 24px;
+    min-height: 250px;
+    padding: 32px;
     border: 1px solid #E8DCCF;
     border-radius: 12px;
     background: #FFFFFF;
@@ -115,6 +118,10 @@
         font-size: 1.7rem;
     }
 
+    .lecturer-course-page-header .lecturer-course-code {
+        font-size: 27px;
+    }
+
     .lecturer-course-page-header .lecturer-back-link {
         position: static;
         margin-bottom: 20px;
@@ -122,6 +129,11 @@
 
     .lecturer-course-page-header .dashboard-label {
         padding-right: 0;
+    }
+
+    .lecturer-assignment-card {
+        min-height: 220px;
+        padding: 24px;
     }
 }
 

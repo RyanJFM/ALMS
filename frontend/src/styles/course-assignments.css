@@ -9,17 +9,33 @@
 
 /* Back navigation */
 
-.back-link {
-    display: inline-block;
-    margin-bottom: 40px;
-    color: #2F2F2F;
-    text-decoration: none;
-    font-weight: 600;
-    transition: color 0.2s ease;
+.course-page-header {
+    position: relative;
 }
 
-.back-link:hover {
-    color: #FFA14A;
+.course-back-button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #D5360C;
+    border-radius: 7px;
+    background: #D5360C;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.course-back-button:hover {
+    border-color: #B72C0A;
+    background: #B72C0A;
+    color: #fff;
 }
 
 /* Course heading */
@@ -28,11 +44,27 @@
     margin-bottom: 48px;
 }
 
+.course-page-header .dashboard-label {
+    padding-right: 220px;
+    font-size: 13px;
+}
+
+.course-page-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
 .course-page-header .course-code {
-    margin-top: 20px;
+    margin: 8px 0;
+    padding: 5px 8px;
     color: #FFA14A;
     font-weight: 700;
     letter-spacing: 1px;
+    font-family: inherit;
+    font-size: clamp(27px, 3vw, 37px);
+    line-height: 1.16;
 }
 
 .course-page-header h1 {
@@ -69,7 +101,8 @@
 }
 
 .assignment-card {
-    padding: 24px;
+    min-height: 250px;
+    padding: 32px;
     background-color: #FFFFFF;
     border: 1px solid #F0E5D9;
     border-radius: 14px;
@@ -100,6 +133,24 @@
 
     .course-page-header h1 {
         font-size: 2rem;
+    }
+
+    .course-page-header .course-code {
+        font-size: 27px;
+    }
+
+    .course-page-header .dashboard-label {
+        padding-right: 0;
+    }
+
+    .course-back-button {
+        position: static;
+        margin-bottom: 20px;
+    }
+
+    .assignment-card {
+        min-height: 220px;
+        padding: 24px;
     }
 
     .assignments-section .section-heading {

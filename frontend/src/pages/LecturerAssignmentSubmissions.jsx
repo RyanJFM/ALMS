@@ -63,12 +63,13 @@ function LecturerAssignmentSubmissions() {
     })
 
     return <section className="workflow-page">
-        <Link to={assignment ? `/lecturer/courses/${assignment.course}` : '/lecturer'} className="back-link">← Back to course</Link>
         {loading && <p className="dashboard-message">Loading submissions...</p>}
         {error && <p className="dashboard-error">{error}</p>}
         {!loading && assignment && !error && <>
             <header className="workflow-header">
-                <p className="page-eyebrow">SUBMISSION MANAGEMENT</p>
+                <Link to={`/lecturer/courses/${assignment.course}`} className="workflow-back-button">
+                    Back to course
+                </Link>
                 <h1>{assignment.title}</h1>
                 <p>Maximum mark: {assignment.max_mark} · {rows.filter(row => row.submitted).length} submitted of {rows.length} enrolled students</p>
             </header>
