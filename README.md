@@ -302,3 +302,13 @@ Rather than treating these technologies as separate pieces, I wanted to understa
 I also expanded my knowledge beyond the course by working with Docker, Docker Compose, MySQL, Git, GitHub, Simple JWT, backend validation, and automated testing. AI tools were also used as learning aids to help me understand unfamiliar concepts and investigate problems, rather than simply copying solutions without understanding them.
 
 Although my interests have gradually shifted more towards embedded systems, software development remains something I enjoy. ALMS represents the knowledge I have gained through learning, experimenting, making mistakes, and improving my original project.
+
+## Development Repository and Version Control
+
+ALMS was developed and maintained in my personal GitHub repository throughout the development process. I used Git for version control, regularly committing changes as the project evolved.
+
+The original development repository is:
+
+**GitHub:** RyanJFM/Alms-learning
+
+This repository contains the development history of the project. The final CS50 Capstone submission is maintained separately in the required CS50 submission repository, with the project organized according to the course's submission requirements.
