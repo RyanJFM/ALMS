@@ -19,6 +19,7 @@ media/
 
 # Local databases
 *.sqlite3
+*.sqlite3.backup-*
 *.db
 
 # Editors and operating systems

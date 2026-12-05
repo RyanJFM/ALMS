@@ -1,0 +1,215 @@
+the table to record admin activities
+
+class AdminActivity(models.Model):
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="admin_activities",
+    )
+    action = models.CharField(max_length=80)
+    object_type = models.CharField(max_length=40)
+    object_id = models.CharField(max_length=64, blank=True)
+    description = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.action} {self.object_type} {self.object_id}".strip()
+
+the 'actor' is the individual that is going to be affected we store it as a ForeignKey
+why did we set on_delete=models.SET_NULL? because for an acitivity record done by the
+admin we have to make sure the recod itself is preserved even if the user is deleted
+
+this is the thing we call in views.py to record a specefic acitvity
+
+def record_activity(actor, action, object_type, obj=None, description=""):
+    AdminActivity.objects.create(
+        actor=actor if getattr(actor, "is_authenticated", False) else None,
+        action=action,
+        object_type=object_type,
+        object_id=str(obj.pk) if obj is not None and getattr(obj, "pk", None) else "",
+        description=description[:500],
+    )
+
+function used to record the user acitivity
+
+Functionalities
+
+creates user
+
+def perform_create(self, serializer):
+        user = serializer.save()
+        record_activity(self.request.user, "user.created", "user", user,
+                        f"Created {user.role} account {user.username}.")
+
+Update/Deactivate user
+
+def perform_update(self, serializer):
+        target = serializer.instance
+        attrs = serializer.validated_data
+        self._protect_admin_access(target, attrs)
+        before_active = target.is_active
+        user = serializer.save()
+        action_name = "user.deactivated" if before_active and not user.is_active else "user.updated"
+        record_activity(self.request.user, action_name, "user", user,
+                        f"Updated account {user.username}.")
+
+Delete/deactivate user
+
+    def perform_destroy(self, instance):
+        self._protect_admin_access(instance, {"is_active": False})
+        if self.request.query_params.get("permanent") == "true":
+            if instance.role == User.Role.ADMIN:
+                raise ValidationError({"detail": "Administrator accounts can only be deactivated."})
+            has_records = (
+                instance.taught_courses.exists()
+                or instance.enrollments.exists()
+                or instance.assignment_submissions.exists()
+                or instance.graded_submissions.exists()
+                or instance.reviewed_enrollments.exists()
+            )
+            if has_records:
+                raise ValidationError({"detail": "This account has academic records. Deactivate it to preserve them."})
+            record_activity(self.request.user, "user.deleted", "user", instance,
+                            f"Permanently deleted account {instance.username}.")
+            instance.delete()
+            return
+        instance.is_active = False
+        instance.save(update_fields=["is_active"])
+        record_activity(self.request.user, "user.deactivated", "user", instance,
+                        f"Deactivated account {instance.username}.")
+
+Create course
+
+    def perform_create(self, serializer):
+        user = self.request.user
+
+        if user.role == "admin":
+            course = serializer.save()
+
+        else:
+            course = serializer.save(lecturer=user)
+        record_activity(user, "course.created", "course", course,
+                        f"Created course {course.code} — {course.title}.")
+
+Update course
+
+    def perform_update(self, serializer):
+        course = serializer.save()
+        record_activity(self.request.user, "course.updated", "course", course,
+                        f"Updated course {course.code} — {course.title}.")
+
+Delete course
+
+    def perform_destroy(self, instance):
+        record_activity(self.request.user, "course.deleted", "course", instance,
+                        f"Deleted course {instance.code} and its related academic records.")
+        instance.delete()
+
+
+
+I've also implemented , join(), approve(), reject(),
+perform_create() for assignments nd grade() for submissions
+
+def perform_create(self, serializer):
+    user = serializer.save()
+    record_activity(
+        self.request.user,
+        "user.created",
+        "user",
+        user,
+        f"Created {user.role} account {user.username}."
+    )
+
+we call record acitivity before 
+
+we call in the serializer first CUZ.. we need to validate the data first
+then record the user in record_activity
+
+def record_activity(actor, action, object_type, obj=None, description=""):
+    AdminActivity.objects.create(
+        actor=actor if getattr(actor, "is_authenticated", False) else None,
+        action=action,
+        object_type=object_type,
+        object_id=str(obj.pk) if obj is not None and getattr(obj, "pk", None) else "",
+        description=description[:500],
+    )
+
+deeper dive..
+
+This function takes information about an action and saves it as a new AdminActivity row in the database.
+
+actor is the person who does the action. in this case it is the 'admin'
+
+getattr() retrieves an attribute from an object.
+
+getattr(actor, "is_authenticated", False)
+
+actor → the object we're checking.
+"is_authenticated" → the attribute we want.
+False → the fallback value if that attribute doesn't exist.
+
+If the actor is authenticated, save that user as the actor. Otherwise, save None.
+
+for these
+action=action,
+object_type=object_type,
+
+when creating a student account
+
+record_activity(
+    admin_user,
+    "user.created",
+    "user",
+    new_user,
+    "Created student account john."
+)
+
+action = "user.created" → What happened?
+object_type = "user" → What type of object was affected?
+
+
+object_id=str(obj.pk) if obj is not None and getattr(obj, "pk", None) else "",
+
+basically extracts the primary key from a user 
+
+let's look at AdminActivityViewSet in views.py
+
+We already know that AdminActivity is our database model.
+But AdminActivityViewSet is different. It handles API requests involving activity records.
+
+What's ReadOnlyModelViewSet?
+This is a built-in Django REST Framework class.
+
+It gives us functionality for retrieving records, such as:
+- GET — retrieve all activity records.
+- GET /id/ — retrieve one particular activity record.
+
+serializer_class: Which serializer should convert activity records into JSON?
+permission_classes: Who is allowed to access this API?
+
+The AdminActivitySerializer
+From your backend/core/serializers.py:
+
+class AdminActivitySerializer(serializers.ModelSerializer):
+    actor_username = serializers.CharField(
+        source='actor.username',
+        read_only=True,
+        default='System'
+    )
+
+    class Meta:
+        model = AdminActivity
+        fields = [
+            'id',
+            'actor_username',
+            'action',
+            'object_type',
+            'object_id',
+            'description',
+            'created_at'
+        ]

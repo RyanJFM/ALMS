@@ -1,6 +1,6 @@
 - Frontend (React): What students and lecturers interact with.
 - Backend (Django REST Framework): Handles requests, authentication, permissions and business logic.
-- Database (SQLite): Stores users, courses, assignments and other records.
+- Database (MySQL 8.0): Stores users, courses, assignments and other records.
 
 React⇄ HTTP
 JSON ⇄Django⇄ ORM ⇄Database
